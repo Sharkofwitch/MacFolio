@@ -14,10 +14,13 @@ const WindowWrapper = (Component, windowKey) => {
         useGSAP(() => {
             const el = ref.current;
             if (!el || !isOpen || isMinimized) return;
+            // Scale/opacity only: relative y offsets could accumulate
+            // across open/minimize cycles and drift the window up
+            // under the menu bar.
             gsap.fromTo(
                 el,
-                { scale: 0.92, opacity: 0, y: "+=24" },
-                { scale: 1, opacity: 1, y: "-=24", duration: 0.35, ease: "power3.out", clearProps: "scale,opacity" },
+                { scale: 0.94, opacity: 0 },
+                { scale: 1, opacity: 1, duration: 0.3, ease: "power3.out", clearProps: "scale,opacity" },
             );
         }, [isOpen, isMinimized]);
 
@@ -50,7 +53,10 @@ const WindowWrapper = (Component, windowKey) => {
         useLayoutEffect(() => {
             const el = ref.current;
             if (!el) return;
-            el.style.display = isOpen && !isMinimized ? "block" : "none";
+            // "" (not "block"): window CSS owns the display mode
+            // (flex column with fixed header + scrolling body).
+            // Forcing block here broke that structure.
+            el.style.display = isOpen && !isMinimized ? "" : "none";
             // Cascade: each window opens offset from the last so title
             // bars never stack exactly on top of each other.
             if (isOpen && !el.dataset.cascaded) {
@@ -59,7 +65,19 @@ const WindowWrapper = (Component, windowKey) => {
                 const step = Math.max(0, order.indexOf(windowKey)) % 5;
                 if (step > 0) gsap.set(el, { x: step * 28, y: step * 22 });
             }
-        }, [isOpen, isMinimized, windowKey]);
+            // Clamp into the usable desktop: never above the menu
+            // bar, never under the dock, whatever the cascade or a
+            // previous drag left behind.
+            if (isOpen && !isMinimized && !isMaximized) {
+                const rect = el.getBoundingClientRect();
+                const menuBar = 48;
+                const dockTop = window.innerHeight - 96;
+                let dy = 0;
+                if (rect.top < menuBar) dy = menuBar - rect.top;
+                else if (rect.bottom > dockTop && rect.height < dockTop - menuBar) dy = dockTop - rect.bottom;
+                if (dy !== 0) gsap.set(el, { y: `+=${dy}` });
+            }
+        }, [isOpen, isMinimized, isMaximized, windowKey]);
 
         return (
             <section

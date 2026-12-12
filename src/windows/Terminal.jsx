@@ -70,9 +70,16 @@ const Terminal = () => {
     }, [isOpen]);
 
     useEffect(() => {
-        const el = scrollRef.current;
-        if (el) el.scrollTop = el.scrollHeight;
-    }, [lines]);
+        // Double rAF: wait until the new lines are laid out, then
+        // pin to the bottom so output + prompt are always visible.
+        const raf = requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+                const el = scrollRef.current;
+                if (el) el.scrollTop = el.scrollHeight;
+            }),
+        );
+        return () => cancelAnimationFrame(raf);
+    }, [lines, isOpen]);
 
     const print = (texts) =>
         setLines((prev) => [

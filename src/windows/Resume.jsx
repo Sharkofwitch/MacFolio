@@ -2,6 +2,7 @@ import { WindowControls } from "#components";
 import { profile } from "#constants";
 import WindowWrapper from "#hoc/WindowWrapper";
 import { Download, ExternalLink } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -15,20 +16,33 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 // does not: file facts, quick contact actions and a pointer to the
 // rest of the desktop — no restated CV sections.
 const Resume = () => {
+    const pdfRef = useRef(null);
+    const [pdfWidth, setPdfWidth] = useState(460);
+
+    // PDF scales with the window (incl. maximized) instead of
+    // sitting at a fixed 460px between grey gutters.
+    useEffect(() => {
+        const el = pdfRef.current;
+        if (!el) return undefined;
+        const update = () => setPdfWidth(Math.max(280, Math.min(el.clientWidth - 32, 780)));
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
     return (
         <>
             <div id="window-header">
                 <WindowControls target="resume" />
                 <h2>Resume — {profile.name}</h2>
-                <a href="/files/resume.pdf" download className="cursor-pointer" title="Download resume PDF">
-                    <Download className="icon" />
-                </a>
+                <span className="w-10" aria-hidden="true" />
             </div>
 
             <div className="resume-body">
-                <div className="resume-pdf">
+                <div className="resume-pdf" ref={pdfRef}>
                     <Document file="/files/resume.pdf" loading={<p className="p-5 text-sm text-gray-500">Loading PDF…</p>}>
-                        <Page pageNumber={1} width={460} renderTextLayer renderAnnotationLayer />
+                        <Page pageNumber={1} width={pdfWidth} renderTextLayer renderAnnotationLayer />
                     </Document>
                 </div>
 

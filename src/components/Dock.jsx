@@ -129,7 +129,8 @@ const Dock = () => {
                     >
                         <img src="/images/trash.png" alt="Archive" loading="lazy" />
                     </button>
-                    {windows.finder?.isOpen ? <span className="dock-dot" /> : null}
+                    {/* No running dot: Archive is a Finder location,
+                        not its own app — the Finder dot covers it. */}
                 </div>
 
                 <Tooltip id="dock-tooltip" place="top" className="tooltip" />

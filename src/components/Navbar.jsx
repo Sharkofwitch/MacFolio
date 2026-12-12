@@ -10,7 +10,7 @@ import useWindowStore from "#store/window";
 // and status items — Wi-Fi panel, Spotlight, user, Control Center
 // (wallpaper, magnification, dark glass, brightness), clock calendar.
 const Navbar = () => {
-    const { openWindow, closeWindow, minimizeWindow, focusWindow, windows } = useWindowStore();
+    const { openWindow, closeWindow, minimizeWindow, focusWindow, windows, focusedKey } = useWindowStore();
     const { setActiveLocation } = useLocationStore();
     const system = useSystemStore();
     const [now, setNow] = useState(() => dayjs());
@@ -49,6 +49,11 @@ const Navbar = () => {
         txtfile: "Text", imgfile: "Preview",
     };
     const openWindows = Object.entries(windows).filter(([, win]) => win.isOpen);
+    // Menu bar shows the frontmost app like real macOS; falls back
+    // to the site name on the bare desktop.
+    const frontmost = focusedKey && windows[focusedKey]?.isOpen && !windows[focusedKey]?.isMinimized
+        ? windowNames[focusedKey]
+        : null;
 
     const menuButton = (name, label, bold = false) => (
         <button
@@ -96,7 +101,7 @@ const Navbar = () => {
                 </div>
 
                 <div className="menu-wrap">
-                    {menuButton("app", "Jakob MacFolio", true)}
+                    {menuButton("app", frontmost ?? "Jakob MacFolio", true)}
                     {menu === "app" ? (
                         <div className="menu-dropdown">
                             {item("About Jakob", () => handleNav("about"))}
