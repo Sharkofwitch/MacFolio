@@ -641,17 +641,6 @@ const Mobile = () => {
                     {timerLeft === null ? "Start 25:00 focus timer" : `Stop timer (${timerLabel})`}
                   </button>
                 </div>
-                <div className="mobile-widget wide">
-                  <p className="mobile-widget-date">Latest project</p>
-                  <p className="mobile-widget-main"><strong>{projects[1].name}</strong> — {projects[1].tagline}</p>
-                  <button
-                    type="button"
-                    className="mobile-widget-link"
-                    onClick={() => { setOpen("projects"); setProject(projects[1]); }}
-                  >
-                    Open in Projects
-                  </button>
-                </div>
               </div>
             </div>
           </div>
