@@ -12,11 +12,13 @@ const Contact = () => {
             </div>
 
             <div className="p-5 space-y-5">
-                <img src="/images/jakob-3.jpg" alt={profile.name} className="w-20 h-20 rounded-full object-cover" />
-                <div>
-                    <h3>{profile.name}</h3>
-                    <p className="text-sm text-gray-600">{profile.role}</p>
-                    <p className="text-sm text-gray-500">{profile.location}</p>
+                <div className="flex items-center gap-4">
+                    <img src="/images/jakob-3.jpg" alt={profile.name} className="w-20 h-20 rounded-full object-cover flex-none" />
+                    <div>
+                        <h3>{profile.name}</h3>
+                        <p className="text-sm text-gray-600">{profile.role}</p>
+                        <p className="text-sm text-gray-500">{profile.location}</p>
+                    </div>
                 </div>
                 <p>
                     The fastest way to reach me is email:{" "}

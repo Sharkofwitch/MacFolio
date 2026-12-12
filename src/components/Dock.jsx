@@ -81,6 +81,7 @@ const Dock = () => {
             <div ref={dockRef} className="dock-container">
                 {dockApps.map(({ id, name, icon, canOpen, action }) => (
                     <div key={id} className="relative flex justify-center">
+                        {action === "archive" ? <span className="dock-separator" aria-hidden="true" /> : null}
                         <button
                             type="button"
                             className="dock-icon"

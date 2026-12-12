@@ -156,7 +156,7 @@ body {
   }
 
   #terminal {
-    @apply w-xl absolute top-32 left-1/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
+    @apply w-2xl absolute top-32 left-1/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
 
     h2 {
       @apply font-bold text-sm text-center w-full;
@@ -166,23 +166,27 @@ body {
       @apply text-sm font-roboto p-5;
 
       .label {
-        @apply flex items-center ms-10 mt-7;
+        @apply grid items-center mt-7 text-gray-400;
+        grid-template-columns: 1.75rem 8.5rem 1fr;
       }
 
       .content {
-        @apply py-5 my-5 border-y border-dashed space-y-1;
+        @apply py-4 my-4 border-y border-dashed space-y-2.5;
 
         li {
+          @apply grid items-baseline text-left;
+          grid-template-columns: 1.75rem 8.5rem 1fr;
+
           .check {
-            @apply text-[#00A154] w-5;
+            @apply text-[#00A154] w-5 self-center;
           }
 
           h3 {
-            @apply font-semibold text-[#00A154] w-32 ms-5;
+            @apply font-semibold text-[#00A154];
           }
 
-          ul {
-            @apply flex items-center gap-3;
+          p {
+            @apply leading-relaxed;
           }
         }
       }
@@ -202,7 +206,7 @@ body {
   }
 
   #contact {
-    @apply max-w-2xl absolute top-60 left-5/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
+    @apply w-[540px] absolute top-48 left-5/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
 
     h2 {
       @apply font-bold text-sm text-center w-full;
@@ -213,10 +217,10 @@ body {
     }
 
     ul {
-      @apply flex items-center gap-3;
+      @apply grid grid-cols-2 gap-3;
 
       li {
-        @apply rounded-lg p-3 w-60 hover:-translate-y-0.5 hover:scale-105 origin-center transition-all duration-300;
+        @apply rounded-lg p-3 w-full hover:-translate-y-0.5 hover:scale-105 origin-center transition-all duration-300;
 
         a {
           @apply space-y-5;
@@ -324,7 +328,7 @@ body {
       @apply flex-1 p-6 bg-white overflow-y-auto max-h-[70vh];
 
       .finder-grid {
-        @apply grid grid-cols-3 gap-x-4 gap-y-6;
+        @apply grid grid-cols-4 gap-x-2 gap-y-5;
 
         li {
           @apply flex items-center flex-col gap-1.5 cursor-pointer rounded-lg p-2 hover:bg-blue-50 transition-colors;
@@ -337,9 +341,6 @@ body {
             @apply text-sm text-center font-medium leading-tight;
           }
 
-          span {
-            @apply text-[11px] text-center text-gray-500 leading-snug;
-          }
         }
       }
     }
@@ -379,7 +380,7 @@ body {
         @apply absolute z-0 select-none flex items-center flex-col;
 
         img {
-          @apply group-hover:bg-gray-950/10 p-1 rounded-md;
+          @apply group-hover:bg-gray-950/10 p-1 rounded-md w-16;
         }
 
         p {
@@ -428,11 +429,14 @@ body {
 #resume .resume-period { font-family: var(--font-roboto); font-size: 11px; color: #6b7280; padding-top: 3px; }
 #resume .resume-pdf { background: #e5e7eb; padding: 12px; overflow-y: auto; }
 
+/* Exactly one layout renders: desktop at >=640px, iOS home screen below.
+   #mobile must default to display:none here; the flex layout is opted
+   into inside the max-width query only, so it can never overlay the
+   desktop (the previous order let the base rule win over the query). */
+#mobile { display: none; }
 @media (max-width: 639px) {
   .desktop-only { display: none; }
-}
-@media (min-width: 640px) {
-  #mobile { display: none; }
+  #mobile { display: flex; }
 }
 
 #mobile {
@@ -441,8 +445,7 @@ body {
   overflow: hidden;
   color: #fff;
   font-family: var(--font-georama);
-  padding: max(10px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom));
-  display: flex;
+  padding: max(10px, env(safe-area-inset-top)) 22px max(16px, env(safe-area-inset-bottom));
   flex-direction: column;
 }
 .mobile-status {
@@ -465,8 +468,8 @@ body {
   backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 24px;
-  padding: 18px;
-  margin-bottom: 22px;
+  padding: 16px 18px;
+  margin: 4px 2px 26px;
 }
 .mobile-widget-date { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
 .mobile-widget h1 { font-size: 28px; font-weight: 700; line-height: 1.1; margin: 4px 0; }
@@ -475,7 +478,8 @@ body {
 .mobile-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px 12px;
+  gap: 26px 10px;
+  padding: 0 2px;
 }
 .mobile-app {
   display: flex;
@@ -502,7 +506,7 @@ body {
 .mobile-app-icon img { width: 78%; height: 78%; object-fit: contain; }
 .mobile-app-name { font-size: 12px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
 .mobile-dock {
-  margin-top: auto;
+  margin: auto 2px 0;
   background: rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(18px);
   border-radius: 28px;
@@ -585,3 +589,15 @@ body {
 }
 .mobile-resume { display: grid; gap: 18px; list-style: none; }
 .mobile-org { font-style: italic; color: #6b7280; }
+
+/* Windows float above the desktop like real macOS windows. */
+#finder, #safari, #photos, #contact, #terminal, #resume, #txtfile, #imgfile {
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45), 0 6px 24px rgba(0, 0, 0, 0.32);
+}
+.dock-separator {
+  width: 1px;
+  height: 44px;
+  margin: 0 4px 6px;
+  background: rgba(255, 255, 255, 0.45);
+  align-self: flex-end;
+}

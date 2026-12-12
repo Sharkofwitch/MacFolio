@@ -51,7 +51,15 @@ const WindowWrapper = (Component, windowKey) => {
             const el = ref.current;
             if (!el) return;
             el.style.display = isOpen && !isMinimized ? "block" : "none";
-        }, [isOpen, isMinimized]);
+            // Cascade: each window opens offset from the last so title
+            // bars never stack exactly on top of each other.
+            if (isOpen && !el.dataset.cascaded) {
+                el.dataset.cascaded = "1";
+                const order = ["finder", "safari", "photos", "contact", "terminal", "resume", "txtfile", "imgfile"];
+                const step = Math.max(0, order.indexOf(windowKey)) % 5;
+                if (step > 0) gsap.set(el, { x: step * 28, y: step * 22 });
+            }
+        }, [isOpen, isMinimized, windowKey]);
 
         return (
             <section
