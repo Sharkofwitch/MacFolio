@@ -2725,3 +2725,56 @@ body {
     rgba(255,246,200,0.07) 55%,
     transparent 72%);
 }
+
+/* --- Iteration 15: iPhone-verified fixes (22:58) ---
+   App Library + home page fit at rest (no sliver under
+   dots/Search/dock), flashlight without glow disc.
+   Mobile-scoped; desktop untouched. */
+
+/* Pages area must shrink, never run under dots/dock. */
+.mobile-pages { min-height: 0; }
+.mobile-page { min-height: 0; }
+
+/* 1. App Library: all four groups fit the initial view. */
+.mobile-library { padding-bottom: 6px; scroll-padding-bottom: 6px; }
+.mobile-library-title { font-size: 24px; margin: 0 2px 8px; }
+.mobile-library-search {
+  min-height: 36px; padding: 8px 12px; margin-bottom: 10px;
+  font-size: 14px;
+}
+.mobile-library-group { padding: 9px 12px 10px; margin-bottom: 8px; }
+.mobile-library-group h3 { font-size: 13px; margin-bottom: 7px; }
+.mobile-library-grid { gap: 8px 6px; }
+.mobile-library-app { gap: 4px; font-size: 10.5px; }
+.mobile-library-app .mobile-app-icon { width: 42px; height: 42px; border-radius: 10px; }
+#mobile.mobile-icons-large .mobile-library-app .mobile-app-icon { width: 46px; height: 46px; }
+
+/* 2. Home page 1: profile, grid and bottom widgets fully
+   above dots/Search/dock at rest. */
+.mobile-status { padding-bottom: 4px; }
+.mobile-widget { margin-bottom: 14px; }
+.mobile-page > .mobile-widget { padding: 13px 14px; }
+.mobile-widget-photo { width: 54px; height: 54px; border-radius: 14px; }
+.mobile-widget h1 { font-size: 23px; }
+.mobile-widget-meta { margin-top: 3px; }
+.mobile-grid { gap: 15px 0; }
+.mobile-home-widgets { margin-top: 15px; gap: 10px; }
+.mobile-home-widgets .mobile-widget { padding: 12px; }
+.mobile-home-widgets .mobile-widget-link { margin-top: 8px; min-height: 32px; }
+.mobile-dots-row { padding: 8px 0 8px; gap: 5px; }
+.mobile-dock { padding: 10px 14px; }
+.mobile-home-indicator { margin-top: 7px; }
+#mobile.mobile-icons-large .mobile-grid { grid-template-columns: repeat(4, 64px); }
+#mobile.mobile-icons-large .mobile-app-icon { width: 64px; height: 64px; }
+#mobile.mobile-icons-large .mobile-dock { grid-template-columns: repeat(4, 64px); padding: 8px 12px; }
+
+/* 3. Flashlight: no glow disc, wallpaper unchanged.
+   Active button turns white with a subtle halo; the camera
+   button stays visible; island carries the indicator. */
+.mobile-flashlight { display: none; }
+.mobile-lock-actions { position: relative; z-index: 3; }
+.mobile-lock-actions button.on {
+  background: #fff; color: #1c1c1e;
+  box-shadow: 0 0 0 5px rgba(255,246,200,0.16),
+    0 0 20px rgba(255,246,200,0.45);
+}

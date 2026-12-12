@@ -999,7 +999,6 @@ const Mobile = () => {
       ) : null}
 
       {toast ? <p className="mobile-toast" role="status">{toast}</p> : null}
-      {flashlight ? <div className="mobile-flashlight" aria-hidden="true" /> : null}
       {brightness < 1 ? (
         <div className="mobile-dim" style={{ opacity: (1 - brightness) * 0.8 }} aria-hidden="true" />
       ) : null}
