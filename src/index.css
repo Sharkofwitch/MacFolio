@@ -2778,3 +2778,119 @@ body {
   box-shadow: 0 0 0 5px rgba(255,246,200,0.16),
     0 0 20px rgba(255,246,200,0.45);
 }
+
+/* --- Iteration 16: page-1 fit on shorter iPhone heights ---
+   Jakob's real iPhone clipped Focus/Now Playing while the device
+   browser (taller viewport) passed: Safari chrome + safe areas
+   shrink usable height to ~700-780px. Fix is structural, not a
+   one-off shrink: dvh-clamped sizes (full size returns at tall
+   heights, so the approved look is unchanged there), page 1 as a
+   flex column whose widget row absorbs any remaining shortfall,
+   and short-height breakpoints that drop secondary lines before
+   anything can clip mid-widget. Mobile-scoped; desktop untouched. */
+
+/* Height-responsive size tokens: caps = current approved sizes. */
+#mobile {
+  --m-icon: clamp(50px, 7.1dvh, 60px);
+  --m-grid-gap: clamp(10px, 1.8dvh, 15px);
+  --m-profile-pad: clamp(9px, 1.6dvh, 13px);
+  --m-widget-pad: clamp(9px, 1.5dvh, 12px);
+  --m-home-gap: clamp(8px, 1.8dvh, 15px);
+}
+#mobile.mobile-icons-large {
+  --m-icon: clamp(54px, 7.6dvh, 64px);
+}
+
+/* Chrome around the pages compacts with height too. */
+.mobile-status {
+  min-height: clamp(38px, 5.6dvh, 44px);
+  padding-bottom: clamp(2px, 0.6dvh, 4px);
+}
+.mobile-dots-row {
+  padding: clamp(5px, 1dvh, 8px) 0 clamp(5px, 1dvh, 8px);
+  gap: clamp(3px, 0.7dvh, 5px);
+}
+.mobile-search-pill {
+  min-height: clamp(26px, 3.6dvh, 30px);
+  padding-top: 4px; padding-bottom: 4px;
+}
+.mobile-dock {
+  padding: clamp(8px, 1.3dvh, 10px) 14px;
+  grid-template-columns: repeat(4, var(--m-icon));
+}
+.mobile-dock .mobile-app-icon { width: var(--m-icon); height: var(--m-icon); }
+.mobile-home-indicator { margin-top: clamp(4px, 0.9dvh, 7px); }
+
+/* Page 1: flex column; profile + grid fixed, widget row flexible. */
+.mobile-pages > .mobile-page:first-child {
+  display: flex; flex-direction: column; height: 100%;
+}
+.mobile-pages > .mobile-page:first-child > .mobile-widget,
+.mobile-pages > .mobile-page:first-child > .mobile-grid { flex: none; }
+.mobile-page > .mobile-widget {
+  padding: var(--m-profile-pad) 14px;
+  margin-bottom: clamp(8px, 1.7dvh, 14px);
+}
+.mobile-widget-photo {
+  width: clamp(44px, 6.4dvh, 54px);
+  height: clamp(44px, 6.4dvh, 54px);
+}
+.mobile-widget h1 { font-size: clamp(19px, 2.7dvh, 23px); }
+.mobile-page > .mobile-widget p { font-size: clamp(12.5px, 1.9dvh, 14px); line-height: 1.35; }
+.mobile-grid {
+  grid-template-columns: repeat(4, var(--m-icon));
+  gap: var(--m-grid-gap) 0;
+}
+.mobile-grid .mobile-app-icon { width: var(--m-icon); height: var(--m-icon); }
+#mobile.mobile-icons-large .mobile-grid { grid-template-columns: repeat(4, var(--m-icon)); }
+#mobile.mobile-icons-large .mobile-app-icon { width: var(--m-icon); height: var(--m-icon); }
+#mobile.mobile-icons-large .mobile-dock {
+  grid-template-columns: repeat(4, var(--m-icon));
+  padding: clamp(7px, 1.1dvh, 8px) 12px;
+}
+
+/* Widget row absorbs shortfall; Play/Start pinned to its bottom,
+   secondary lines shrink first, button never clips. */
+.mobile-home-widgets {
+  flex: 1 1 auto; min-height: 0; max-height: 172px;
+  margin-top: var(--m-home-gap);
+}
+.mobile-home-widgets .mobile-widget {
+  min-height: 0; overflow: hidden;
+  padding: var(--m-widget-pad);
+}
+.mobile-home-widgets .mobile-widget-date,
+.mobile-home-widgets .mobile-widget-main,
+.mobile-home-widgets .mobile-widget-sub,
+.mobile-home-widgets .mobile-track-progress,
+.mobile-home-widgets .mobile-focus-row {
+  flex-shrink: 1; min-height: 0; overflow: hidden;
+}
+.mobile-home-widgets .mobile-widget-main { font-size: clamp(15px, 2.2dvh, 17px) !important; }
+.mobile-home-widgets .mobile-track-progress {
+  margin-top: clamp(5px, 1.2dvh, 10px); margin-bottom: 8px;
+}
+.mobile-home-widgets .mobile-widget-sub { margin-bottom: 8px; }
+.mobile-home-widgets .mobile-widget-link {
+  flex: none; margin-top: auto;
+  min-height: clamp(28px, 4dvh, 32px);
+}
+
+/* Short heights: drop secondary lines before squeezing structure.
+   Safe-area padding also overlaps the status/home-indicator zones
+   like real iOS instead of stacking on top of them. */
+@media (max-width: 639px) and (max-height: 860px) {
+  #mobile {
+    padding-top: max(6px, calc(env(safe-area-inset-top) - 34px));
+    padding-bottom: max(6px, calc(env(safe-area-inset-bottom) - 16px));
+  }
+}
+@media (max-width: 639px) and (max-height: 760px) {
+  .mobile-page > .mobile-widget .mobile-widget-meta { display: none; }
+  .mobile-home-widgets .mobile-widget-sub { display: none; }
+}
+@media (max-width: 639px) and (max-height: 700px) {
+  .mobile-home-widgets .mobile-track-progress { display: none; }
+  .mobile-home-widgets .mobile-focus-row strong { font-size: 17px; }
+}
+.mobile-grid .mobile-app, .mobile-dock .mobile-app { min-width: 0; }
