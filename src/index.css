@@ -1916,3 +1916,20 @@ body {
 .mobile-page-today { padding-bottom: 24px; }
 .mobile-today { gap: 12px; padding-bottom: 24px; }
 .mobile-today .wide { min-height: 104px; }
+
+/* --- Iteration 9: Control Center ghosting in WKWebView ---
+   backdrop-filter does not render there, so at panel alpha 0.94 /
+   backdrop 0.84 home content still faintly showed through.
+   Panel effectively opaque and backdrop dim stronger; blur stays
+   as a Safari-only enhancement. Labels/toggles/containment
+   unchanged. Mobile-scoped; desktop untouched. */
+.mobile-cc-backdrop {
+  background: rgba(7, 7, 12, 0.92);
+  backdrop-filter: blur(34px) saturate(1.5);
+  -webkit-backdrop-filter: blur(34px) saturate(1.5);
+}
+.mobile-cc {
+  background: rgba(26, 26, 34, 0.98);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+}
