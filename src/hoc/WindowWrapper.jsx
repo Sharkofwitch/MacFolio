@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 
 const WindowWrapper = (Component, windowKey) => {
     const Wrapped = (props) => {
-        const { focusWindow, windows } = useWindowStore();
+        const { focusWindow, toggleMaximizeWindow, windows } = useWindowStore();
         const { isOpen = false, isMinimized = false, isMaximized = false, zIndex = 0 } = windows[windowKey] ?? {};
         const ref = useRef(null);
         const dragRef = useRef(null);
@@ -68,6 +68,11 @@ const WindowWrapper = (Component, windowKey) => {
                 style={{ zIndex }}
                 className={isMaximized ? "absolute window-maximized" : "absolute"}
                 onMouseDown={() => focusWindow(windowKey)}
+                onDoubleClick={(e) => {
+                    if (e.target.closest("#window-header") && !e.target.closest("button, input, a")) {
+                        toggleMaximizeWindow(windowKey);
+                    }
+                }}
             >
                 <Component {...props} />
             </section>

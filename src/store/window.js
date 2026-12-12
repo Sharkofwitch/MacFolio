@@ -6,6 +6,7 @@ const useWindowStore = create(
     immer((set) => ({
         windows: WINDOW_CONFIG,
         nextZIndex: INITIAL_Z_INDEX + 1,
+        focusedKey: null,
 
         openWindow: (windowKey, data = null) =>
             set((state) => {
@@ -15,6 +16,7 @@ const useWindowStore = create(
                 win.isMinimized = false;
                 win.zIndex = state.nextZIndex++;
                 win.data = data ?? win.data;
+                state.focusedKey = windowKey;
             }),
 
         closeWindow: (windowKey) =>
@@ -26,6 +28,7 @@ const useWindowStore = create(
                 win.isMaximized = false;
                 win.zIndex = INITIAL_Z_INDEX;
                 win.data = null;
+                if (state.focusedKey === windowKey) state.focusedKey = null;
             }),
 
         minimizeWindow: (windowKey) =>
@@ -40,12 +43,16 @@ const useWindowStore = create(
                 if (!win) return;
                 win.isMaximized = !win.isMaximized;
                 win.zIndex = state.nextZIndex++;
+                state.focusedKey = windowKey;
             }),
 
         focusWindow: (windowKey) =>
             set((state) => {
                 const win = state.windows[windowKey];
-                if (win) win.zIndex = state.nextZIndex++;
+                if (win && win.isOpen && !win.isMinimized) {
+                    win.zIndex = state.nextZIndex++;
+                    state.focusedKey = windowKey;
+                }
             }),
     })),
 );

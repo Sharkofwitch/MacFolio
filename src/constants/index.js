@@ -36,13 +36,46 @@ const navIcons = [
   { id: 4, img: "/icons/mode.svg" },
 ];
 
+// Dock = apps. Desktop folders = featured projects. Menu bar =
+// navigation. Each thing has exactly one home, so no icon appears
+// twice with different behaviour.
 const dockApps = [
   { id: "finder", name: "Projects", icon: "finder.png", canOpen: true },
   { id: "safari", name: "Writing & Links", icon: "safari.png", canOpen: true },
   { id: "photos", name: "Gallery", icon: "photos.png", canOpen: true },
   { id: "contact", name: "Contact", icon: "contact.png", canOpen: true },
   { id: "terminal", name: "Skills", icon: "terminal.png", canOpen: true },
-  { id: "trash", name: "Archive", icon: "trash.png", canOpen: true, action: "archive" },
+  { id: "resume", name: "Resume", icon: "pdf.png", canOpen: true },
+];
+
+// Live websites presented as apps (Dock on desktop, Home Screen on
+// phones). Clicking opens the site in a new tab, like a web app.
+const webApps = [
+  {
+    id: "szark",
+    name: "szark.org",
+    href: "https://szark.org",
+    glyph: "S",
+    bg: "linear-gradient(145deg, #2a6b80, #14343f)",
+    tagline: "Photography portfolio — photos paired with poems",
+  },
+  {
+    id: "yinyang",
+    name: "Yīnyáng",
+    href: "https://yingyang.jsz1.me",
+    glyph: "阴",
+    bg: "linear-gradient(145deg, #f5f0e6, #d8cfba)",
+    fg: "#1c1c1e",
+    tagline: "Chinese vocabulary trainer (web demo)",
+  },
+  {
+    id: "zettel",
+    name: "zettel",
+    href: "https://zettel.jsz1.me",
+    glyph: "Z",
+    bg: "linear-gradient(145deg, #3b3f46, #17181c)",
+    tagline: "Markdown editor that runs in the browser",
+  },
 ];
 
 // Writing and outward links, shown in the Safari window.
@@ -92,15 +125,17 @@ const socials = [
 const photosLinks = [
   { id: 1, icon: "/icons/gicon1.svg", title: "Library" },
   { id: 2, icon: "/icons/gicon5.svg", title: "Favorites" },
+  { id: 3, icon: "/icons/gicon4.svg", title: "Analogue" },
+  { id: 4, icon: "/icons/camera.svg", title: "Digital" },
 ];
 
 const gallery = [
-  { id: 1, img: "/images/gal2.png", caption: "Gallery image 1" },
-  { id: 2, img: "/images/gal1.png", caption: "Gallery image 2" },
-  { id: 3, img: "/images/gal6.png", caption: "Gallery image 3" },
-  { id: 4, img: "/images/gal5.png", caption: "Gallery image 4" },
-  { id: 5, img: "/images/gal3.png", caption: "Gallery image 5" },
-  { id: 6, img: "/images/gal4.png", caption: "Gallery image 6" },
+  { id: 1, img: "/images/gal2.png", caption: "Photograph 1", tags: ["favorites", "digital"] },
+  { id: 2, img: "/images/gal1.png", caption: "Photograph 2", tags: ["favorites", "analogue"] },
+  { id: 3, img: "/images/gal6.png", caption: "Photograph 3", tags: ["digital"] },
+  { id: 4, img: "/images/gal5.png", caption: "Photograph 4", tags: ["favorites", "analogue"] },
+  { id: 5, img: "/images/gal3.png", caption: "Photograph 5", tags: ["analogue"] },
+  { id: 6, img: "/images/gal4.png", caption: "Photograph 6", tags: ["digital"] },
 ];
 
 // Curated from github.com/Sharkofwitch. Private repositories are
@@ -456,6 +491,7 @@ export {
   navLinks,
   navIcons,
   dockApps,
+  webApps,
   blogPosts,
   techStack,
   socials,
