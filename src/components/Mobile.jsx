@@ -69,6 +69,9 @@ const GLYPH_PATHS = {
   timer: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M12 9v4l2.5 2.5 M9.5 2.5h5",
   faceid: "M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M9 10h.01 M15 10h.01 M12 9v4h-1.5 M9.5 16.5a4 4 0 0 0 5 0",
   chevron: "M14.5 5.5 8 12l6.5 6.5",
+  chevronRight: "M9.5 5.5 16 12l-6.5 6.5",
+  external: "M14 5h5v5 M19 5l-7.5 7.5 M19 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5.5",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2 M5 5l1.4 1.4 M17.6 17.6 19 19 M19 5l-1.4 1.4 M6.4 17.6 5 19",
   note: "M9 18V6l10-2v11.5 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M19 15.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
 };
 const Glyph = ({ name, size = 20 }) => (
@@ -113,11 +116,18 @@ const Mobile = () => {
   const [jiggle, setJiggle] = useState(false);
   const [hidden, setHidden] = useState(() => new Set());
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [sheetClosing, setSheetClosing] = useState(false);
+  const [sheetDrag, setSheetDrag] = useState(0);
+  const [lockDrag, setLockDrag] = useState(0);
+  const [sheetScrolled, setSheetScrolled] = useState(false);
   const pagesRef = useRef(null);
   const touchRef = useRef(null);
   const lockTouchRef = useRef(null);
   const islandTimerRef = useRef(null);
   const pressTimerRef = useRef(null);
+  const pressFiredRef = useRef(false);
+  const sheetTouchRef = useRef(null);
+  const closeTimerRef = useRef(null);
   const notifiedRef = useRef(false);
 
   useEffect(() => {
@@ -159,9 +169,13 @@ const Mobile = () => {
     setTimeout(() => setToast(null), 2400);
   };
 
+  const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch { /* iOS Safari: no-op */ } };
+
   const unlock = () => {
     if (!locked || unlocking) return;
     setUnlocking(true);
+    setLockDrag(0);
+    buzz(10);
     showIsland({ kind: "faceid", title: "Face ID" }, 900);
     setTimeout(() => {
       setLocked(false);
@@ -180,6 +194,7 @@ const Mobile = () => {
   };
 
   const openApp = (app) => {
+    if (pressFiredRef.current) { pressFiredRef.current = false; return; }
     if (jiggle) {
       setJiggle(false);
       return;
@@ -194,18 +209,33 @@ const Mobile = () => {
       return;
     }
     setProject(null);
+    setSheetClosing(false);
+    setSheetDrag(0);
+    setSheetScrolled(false);
     setOpen(app.id);
     setSearchOpen(false);
   };
 
   const closeSheet = () => {
-    setOpen(null);
-    setProject(null);
+    if (sheetClosing) return;
+    setSheetClosing(true);
+    clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setOpen(null);
+      setProject(null);
+      setSheetClosing(false);
+      setSheetDrag(0);
+    }, 300);
   };
 
   const startPress = (app) => {
     clearTimeout(pressTimerRef.current);
-    pressTimerRef.current = setTimeout(() => setJiggle(true), 550);
+    pressFiredRef.current = false;
+    pressTimerRef.current = setTimeout(() => {
+      pressFiredRef.current = true;
+      buzz(12);
+      setJiggle(true);
+    }, 500);
   };
   const endPress = () => clearTimeout(pressTimerRef.current);
 
@@ -275,7 +305,7 @@ const Mobile = () => {
     <section
       id="mobile"
       aria-label="Jakob Szarkowicz portfolio"
-      className={darkWall ? "mobile-dark-wall" : ""}
+      className={`${darkWall ? "mobile-dark-wall" : ""} ${open && !sheetClosing ? "mobile-sheet-open" : ""}`}
     >
       <div className="mobile-status">
         <time>{now.format("h:mm")}</time>
@@ -286,7 +316,7 @@ const Mobile = () => {
           aria-label={island ? `Dynamic Island: ${island.title}` : "Dynamic Island"}
         >
           {island ? (
-            <span className="mobile-island-content">
+            <span className="mobile-island-content" key={`${island.kind}-${island.title}`}>
               {island.kind === "faceid" ? <span className="mobile-island-face"><Glyph name="faceid" size={19} /></span> : null}
               {island.kind === "charging" ? <span className="mobile-island-bolt"><Glyph name="bolt" size={17} /></span> : null}
               {island.kind === "nowplaying" ? <EqBars playing={playing} /> : null}
@@ -319,11 +349,24 @@ const Mobile = () => {
       {locked ? (
         <div
           className="mobile-lockscreen"
-          onTouchStart={(e) => { lockTouchRef.current = e.touches[0].clientY; }}
+          style={lockDrag ? { transform: `translateY(${-lockDrag}px)`, opacity: 1 - Math.min(lockDrag / 420, 0.35) } : undefined}
+          onTouchStart={(e) => { lockTouchRef.current = { y: e.touches[0].clientY, t: Date.now() }; }}
+          onTouchMove={(e) => {
+            if (lockTouchRef.current) {
+              setLockDrag(Math.max(0, Math.min(160, lockTouchRef.current.y - e.touches[0].clientY)));
+            }
+          }}
           onTouchEnd={(e) => {
-            if (lockTouchRef.current !== null && lockTouchRef.current - e.changedTouches[0].clientY > 50) unlock();
+            const start = lockTouchRef.current;
+            if (start) {
+              const dy = start.y - e.changedTouches[0].clientY;
+              const velocity = dy / Math.max(Date.now() - start.t, 1);
+              if (dy > 80 || velocity > 0.45) unlock();
+              else setLockDrag(0);
+            }
             lockTouchRef.current = null;
           }}
+          onTouchCancel={() => { lockTouchRef.current = null; setLockDrag(0); }}
         >
           <p className="mobile-lock-date">{now.format("dddd, MMMM D")}</p>
           <p className="mobile-lock-time">{now.format("h:mm")}</p>
@@ -402,7 +445,7 @@ const Mobile = () => {
                   onClick={() => setOpen("photos")}
                   aria-label="Open Photos"
                 >
-                  <img src={gallery[photoIndex].img} alt="" />
+                  <img key={photoIndex} className="mobile-photo-fade" src={gallery[photoIndex].img} alt="" />
                   <span>{gallery[photoIndex].caption}</span>
                 </button>
                 <div className="mobile-widget wide">
@@ -446,7 +489,7 @@ const Mobile = () => {
                     className="mobile-widget-link"
                     onClick={() => { setOpen("projects"); setProject(projects[1]); }}
                   >
-                    Open in Projects ›
+                    Open in Projects
                   </button>
                 </div>
               </div>
@@ -489,18 +532,41 @@ const Mobile = () => {
                 <span><Glyph name="flashlight" size={21} /></span>Light
               </button>
             </div>
-            <label className="mobile-cc-slider">
+            <div className="mobile-cc-brightness">
               <span>Brightness</span>
-              <input
-                type="range"
-                min="0.35"
-                max="1"
-                step="0.01"
-                value={brightness}
-                onChange={(e) => setBrightness(Number(e.target.value))}
+              <div
+                className="mobile-brightness-pill"
+                role="slider"
                 aria-label="Brightness"
-              />
-            </label>
+                aria-valuemin="35"
+                aria-valuemax="100"
+                aria-valuenow={Math.round(brightness * 100)}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowUp") setBrightness((b) => Math.min(1, b + 0.05));
+                  if (e.key === "ArrowDown") setBrightness((b) => Math.max(0.35, b - 0.05));
+                }}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const update = (clientY) => {
+                    const ratio = 1 - (clientY - rect.top) / rect.height;
+                    setBrightness(0.35 + Math.max(0, Math.min(1, ratio)) * 0.65);
+                  };
+                  update(e.clientY);
+                  const move = (ev) => update(ev.clientY);
+                  const up = () => {
+                    window.removeEventListener("pointermove", move);
+                    window.removeEventListener("pointerup", up);
+                  };
+                  window.addEventListener("pointermove", move);
+                  window.addEventListener("pointerup", up);
+                }}
+              >
+                <span className="mobile-brightness-fill" style={{ height: `${((brightness - 0.35) / 0.65) * 100}%` }} />
+                <Glyph name="sun" size={20} />
+              </div>
+            </div>
             <button type="button" className="mobile-cc-close" onClick={() => setCcOpen(false)}>
               Close
             </button>
@@ -514,7 +580,11 @@ const Mobile = () => {
             <Glyph name="search" size={16} />
             <input
               autoFocus
-              type="text"
+              type="search"
+              inputMode="search"
+              enterKeyHint="search"
+              autoCapitalize="none"
+              autoCorrect="off"
               placeholder="Search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -537,17 +607,36 @@ const Mobile = () => {
 
       {open ? (
         <div
-          className="mobile-sheet"
+          className={`mobile-sheet ${sheetClosing ? "closing" : ""} ${sheetDrag ? "dragging" : ""}`}
           role="dialog"
           aria-modal="true"
-          onTouchStart={(e) => { touchRef.current = e.touches[0].clientY; }}
-          onTouchEnd={(e) => {
-            if (touchRef.current !== null && e.changedTouches[0].clientY - touchRef.current > 90) {
-              if (project) setProject(null);
-              else closeSheet();
-            }
-            touchRef.current = null;
+          style={sheetDrag ? { transform: `translateY(${sheetDrag}px) scale(${1 - Math.min(sheetDrag / 2400, 0.04)})`, borderRadius: "38px" } : undefined}
+          onTouchStart={(e) => {
+            const body = e.currentTarget.querySelector(".mobile-sheet-body");
+            sheetTouchRef.current = {
+              y: e.touches[0].clientY,
+              t: Date.now(),
+              atTop: !body || body.scrollTop <= 0,
+            };
           }}
+          onTouchMove={(e) => {
+            const start = sheetTouchRef.current;
+            if (start?.atTop) {
+              const dy = e.touches[0].clientY - start.y;
+              if (dy > 0) setSheetDrag(Math.min(dy, 320));
+            }
+          }}
+          onTouchEnd={(e) => {
+            const start = sheetTouchRef.current;
+            if (start?.atTop) {
+              const dy = e.changedTouches[0].clientY - start.y;
+              const velocity = dy / Math.max(Date.now() - start.t, 1);
+              if (dy > 110 || velocity > 0.55) closeSheet();
+              else setSheetDrag(0);
+            }
+            sheetTouchRef.current = null;
+          }}
+          onTouchCancel={() => { sheetTouchRef.current = null; setSheetDrag(0); }}
         >
           <div className="mobile-sheet-bar">
             <button
@@ -556,14 +645,19 @@ const Mobile = () => {
             >
               <Glyph name="chevron" size={20} />{project ? "Projects" : "Home"}
             </button>
-            <strong>{sheetTitle}</strong>
+            <strong className={sheetScrolled ? "visible" : ""}>{sheetTitle}</strong>
             <span />
           </div>
-          <div className="mobile-sheet-body">
+          <div
+            className="mobile-sheet-body"
+            onScroll={(e) => setSheetScrolled(e.currentTarget.scrollTop > 30)}
+          >
+            <h2 className="mobile-large-title">{sheetTitle}</h2>
             {open === "about" && (
               <>
                 <img className="mobile-portrait" src="/images/jakob-3.jpg" alt={profile.name} />
                 {profile.summary.map((para) => <p key={para}>{para}</p>)}
+                <h3 className="mobile-section-header">Facts</h3>
                 <dl className="mobile-facts">
                   {profile.facts.map((fact) => (
                     <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>
@@ -583,7 +677,7 @@ const Mobile = () => {
                         <small>{item.tagline}</small>
                         <small className="mobile-meta">{item.year} · {item.stack.join(" · ")}</small>
                       </span>
-                      <span aria-hidden="true">›</span>
+                      <span className="mobile-row-chevron" aria-hidden="true"><Glyph name="chevronRight" size={16} /></span>
                     </button>
                   </li>
                 ))}
@@ -598,7 +692,7 @@ const Mobile = () => {
                 {project.image ? <img className="mobile-shot" src={project.image} alt={project.name} loading="lazy" /> : null}
                 <div className="mobile-links">
                   {project.links.map((link) => (
-                    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
+                    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<Glyph name="external" size={15} /></a>
                   ))}
                 </div>
               </>
@@ -624,7 +718,7 @@ const Mobile = () => {
                         <small>{post.excerpt}</small>
                         <small className="mobile-meta">{post.date}</small>
                       </span>
-                      <span aria-hidden="true">›</span>
+                      <span className="mobile-row-chevron" aria-hidden="true"><Glyph name="chevronRight" size={16} /></span>
                     </a>
                   </li>
                 ))}
@@ -635,6 +729,7 @@ const Mobile = () => {
               <>
                 <p className="mobile-lead">Terminal</p>
                 <p>On desktop this is a live shell — type <code>help</code> there. The short version:</p>
+                <h3 className="mobile-section-header">Stack</h3>
                 <dl className="mobile-facts">
                   {techStack.map((group) => (
                     <div key={group.category}><dt>{group.category}</dt><dd>{group.items.join(", ")}</dd></div>
@@ -650,6 +745,7 @@ const Mobile = () => {
                   <a href="/files/resume.pdf" download>Download PDF</a>
                   <a href="/files/resume.pdf" target="_blank" rel="noopener noreferrer">Open PDF</a>
                 </div>
+                <h3 className="mobile-section-header">Recent</h3>
                 <ul className="mobile-resume">
                   {resumeEntries.slice(0, 3).map((entry) => (
                     <li key={`${entry.period}-${entry.title}`}>
@@ -668,10 +764,11 @@ const Mobile = () => {
                 <p className="mobile-lead">{profile.name}</p>
                 <p>{profile.role}</p>
                 <p>{profile.location}</p>
+                <h3 className="mobile-section-header">Links</h3>
                 <div className="mobile-links">
                   <a href={`mailto:${profile.email}`}>{profile.email}</a>
                   {socials.map((social) => (
-                    <a key={social.id} href={social.link} target="_blank" rel="noopener noreferrer">{social.text} ↗</a>
+                    <a key={social.id} href={social.link} target="_blank" rel="noopener noreferrer">{social.text}<Glyph name="external" size={15} /></a>
                   ))}
                 </div>
               </>

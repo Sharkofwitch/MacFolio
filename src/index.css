@@ -1486,3 +1486,180 @@ body {
 }
 .mobile-org { font-style: normal; color: #6e6e73; font-size: 14px; }
 .mobile-toast { border-radius: 999px; bottom: calc(128px + env(safe-area-inset-bottom)); font-size: 14px; }
+
+/* --- Iteration 6: mobile sharpening (motion, fidelity, QoL) ---
+   Spring easing everywhere, finger-tracked gestures, large titles,
+   vertical brightness pill, reduced-motion respect. Mobile-scoped. */
+#mobile {
+  --m-spring: cubic-bezier(0.32, 0.72, 0.24, 1);
+  --m-spring-soft: cubic-bezier(0.25, 0.9, 0.3, 1.08);
+}
+#mobile button, #mobile a { touch-action: manipulation; }
+
+/* Paging: native snap + rubber band; smooth-scroll fought the snap */
+.mobile-pages { scroll-behavior: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; }
+.mobile-page { scroll-snap-stop: always; }
+.mobile-page-today { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+
+/* Press feedback: quick in, springy out */
+.mobile-app-icon { transition: transform 0.28s var(--m-spring-soft); }
+.mobile-app:active .mobile-app-icon { transform: scale(0.9); transition-duration: 0.08s; }
+.mobile-widget-link, .mobile-search-pill, .mobile-jiggle-done, .mobile-cc-close {
+  transition: transform 0.28s var(--m-spring-soft), background 0.18s ease;
+}
+.mobile-widget-link:active, .mobile-search-pill:active,
+.mobile-jiggle-done:active, .mobile-cc-close:active { transform: scale(0.95); }
+.mobile-cc-grid button span { transition: background 0.2s ease, transform 0.28s var(--m-spring-soft); }
+.mobile-cc-grid button:active span { transform: scale(0.9); }
+.mobile-lock-actions button { transition: transform 0.3s var(--m-spring-soft), background 0.2s ease, color 0.2s ease; }
+.mobile-lock-actions button:active { transform: scale(1.18); }
+.mobile-list button, .mobile-list a, .mobile-links a { transition: background 0.15s ease, transform 0.28s var(--m-spring-soft); }
+.mobile-links a:active { transform: scale(0.98); }
+.mobile-row-chevron { color: #c7c7cc; display: grid; place-items: center; flex: none; }
+.mobile-links a { display: flex; align-items: center; justify-content: center; gap: 7px; }
+
+/* Home screen details */
+.mobile-status { text-shadow: 0 1px 6px rgba(0,0,0,0.35); }
+.mobile-app-name { text-shadow: 0 1px 3px rgba(0,0,0,0.55), 0 0 12px rgba(0,0,0,0.35); }
+.mobile-dock { border-radius: 36px; padding: 14px 16px; }
+.mobile-dots span { width: 7px; height: 7px; background: rgba(255,255,255,0.38); transition: background 0.25s ease, transform 0.3s var(--m-spring-soft); }
+.mobile-dots span.active { background: #fff; transform: scale(1.15); }
+.mobile-widget-main { font-size: 17px !important; font-weight: 600; letter-spacing: -0.01em; }
+.mobile-widget-main strong { font-weight: 700; }
+.mobile-photo-fade { animation: mobile-photo-in 0.7s ease both; }
+@keyframes mobile-photo-in { from { opacity: 0.25; } to { opacity: 1; } }
+
+/* Jiggle: tighter wobble, badge pops in */
+.mobile-app-wrap.jiggling .mobile-app { animation: jiggle 0.22s ease-in-out infinite alternate; }
+.mobile-jiggle-minus { animation: mobile-pop 0.3s var(--m-spring-soft) both; }
+@keyframes mobile-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Dynamic Island: spring resize + content crossfade, tabular digits */
+.mobile-island {
+  transition: width 0.5s var(--m-spring-soft), height 0.5s var(--m-spring-soft),
+    border-radius 0.5s var(--m-spring), padding 0.5s var(--m-spring);
+}
+.mobile-island:active { transform: scale(0.97); }
+.mobile-island-content { animation: mobile-island-in 0.38s var(--m-spring) both; }
+@keyframes mobile-island-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-island-text strong { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.mobile-eq { height: 15px; align-items: center; }
+.mobile-eq span { height: 15px; transform: scaleY(0.32); transform-origin: center; }
+.mobile-eq.playing span { animation: eq-bounce 0.62s ease-in-out infinite alternate; }
+.mobile-eq.playing span:nth-child(2) { animation-duration: 0.48s; }
+.mobile-eq.playing span:nth-child(3) { animation-duration: 0.74s; }
+.mobile-eq.playing span:nth-child(4) { animation-duration: 0.55s; }
+@keyframes eq-bounce { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+
+/* Lock screen: finger-tracked swipe, iOS type, stacked material */
+.mobile-lockscreen { transition: transform 0.45s var(--m-spring), opacity 0.45s ease; touch-action: pan-y; will-change: transform; }
+.mobile-lock-date { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.mobile-lock-time { font-size: clamp(76px, 24vw, 92px); font-weight: 700; }
+.mobile-lock-notification { box-shadow: 0 10px 34px rgba(0,0,0,0.22); }
+.mobile-lock-notification p:first-child { font-size: 15px; }
+.mobile-lock-notification p { font-size: 15px; line-height: 1.38; }
+
+/* Sheets: app-open spring, animated close, drag snap-back,
+   home scales/dims behind, large title -> navbar title */
+.mobile-sheet {
+  animation: mobile-sheet-in 0.42s var(--m-spring) backwards;
+  transform-origin: 50% 88%;
+  transition: transform 0.42s var(--m-spring), border-radius 0.42s var(--m-spring);
+  will-change: transform;
+}
+.mobile-sheet.dragging { transition: none; animation: none; }
+.mobile-sheet.closing {
+  animation: none;
+  transform: translateY(46px) scale(0.92);
+  border-radius: 38px;
+  opacity: 0;
+  transition: transform 0.3s var(--m-spring), opacity 0.26s ease, border-radius 0.3s var(--m-spring);
+  pointer-events: none;
+}
+@keyframes mobile-sheet-in {
+  from { transform: translateY(38px) scale(0.92); opacity: 0; border-radius: 38px; }
+  to { transform: none; opacity: 1; border-radius: 0; }
+}
+.mobile-pages, .mobile-dots-row, .mobile-dock {
+  transition: transform 0.42s var(--m-spring), filter 0.42s ease, opacity 0.42s ease;
+}
+#mobile.mobile-sheet-open .mobile-pages,
+#mobile.mobile-sheet-open .mobile-dots-row,
+#mobile.mobile-sheet-open .mobile-dock {
+  transform: scale(0.96);
+  filter: brightness(0.72);
+}
+.mobile-sheet-bar strong { opacity: 0; transform: translateY(4px); transition: opacity 0.25s ease, transform 0.3s var(--m-spring); }
+.mobile-sheet-bar strong.visible { opacity: 1; transform: none; }
+.mobile-large-title {
+  font-size: 34px; font-weight: 700; letter-spacing: -0.02em;
+  line-height: 1.12; margin: 2px 2px 2px; color: #1c1c1e;
+}
+.mobile-section-header {
+  font-size: 13px; font-weight: 400; text-transform: uppercase;
+  letter-spacing: 0.03em; color: #8a8a8e; margin: 10px 16px -8px;
+}
+.mobile-sheet-body { -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+
+/* Control Center + Search + Toast entrances */
+.mobile-cc-backdrop { animation: mobile-fade-in 0.3s ease both; }
+.mobile-cc { animation: mobile-cc-in 0.44s var(--m-spring) both; transform-origin: 88% 0; }
+@keyframes mobile-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mobile-cc-in {
+  from { opacity: 0; transform: translateY(-26px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-cc-brightness {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-top: 20px; padding: 14px 18px; border-radius: 24px;
+  background: rgba(255,255,255,0.14); color: #fff;
+  font-size: 15px; font-weight: 600;
+}
+.mobile-brightness-pill {
+  position: relative; width: 54px; height: 118px; border-radius: 999px;
+  background: rgba(255,255,255,0.22); overflow: hidden; flex: none;
+  display: grid; place-items: end center; padding-bottom: 14px;
+  color: #1c1c1e; cursor: pointer; touch-action: none;
+  outline: none;
+}
+.mobile-brightness-pill:focus-visible { box-shadow: 0 0 0 3px rgba(255,255,255,0.65); }
+.mobile-brightness-fill {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: #fff; border-radius: 999px;
+  transition: height 0.08s linear;
+}
+.mobile-brightness-pill .mobile-glyph { position: relative; z-index: 1; }
+.mobile-search { animation: mobile-fade-in 0.3s ease both; }
+.mobile-search-field, .mobile-search-grid { animation: mobile-search-in 0.4s var(--m-spring) both; }
+@keyframes mobile-search-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-toast { animation: mobile-toast-in 0.42s var(--m-spring-soft) both; }
+@keyframes mobile-toast-in {
+  from { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* Short/landscape phones: keep everything reachable */
+@media (max-width: 639px) and (max-height: 540px) {
+  .mobile-page { overflow-y: auto; scrollbar-width: none; }
+  .mobile-page::-webkit-scrollbar { display: none; }
+  .mobile-widget { margin-bottom: 16px; }
+  .mobile-grid { gap: 16px 0; }
+  .mobile-lock-time { font-size: 64px; }
+  .mobile-lockscreen { padding-top: 2vh; }
+}
+
+/* Reduced motion: calm everything down */
+@media (prefers-reduced-motion: reduce) {
+  #mobile *, #mobile *::before, #mobile *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .mobile-app-wrap.jiggling .mobile-app { animation: none; }
+}
