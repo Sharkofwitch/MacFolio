@@ -3,9 +3,12 @@ import { gallery, photosLinks } from "#constants";
 import WindowWrapper from "#hoc/WindowWrapper";
 import useWindowStore from "#store/window";
 import { Mail, Search } from "lucide-react";
+import { useState } from "react";
 
 const Photos = () => {
     const { openWindow } = useWindowStore();
+    const [album, setAlbum] = useState("Library");
+    const shown = album === "Favorites" ? gallery.slice(0, 3) : gallery;
 
     return (
         <>
@@ -23,7 +26,7 @@ const Photos = () => {
 
                     <ul>
                         {photosLinks.map(({id, icon, title}) =>(
-                            <li key={id}>
+                            <li key={id} onClick={() => setAlbum(title)} className={album === title ? "bg-blue-100 text-blue-700" : ""}>
                                 <img src={icon} alt={title} />
                                 <p>{title}</p>
                             </li>
@@ -33,13 +36,13 @@ const Photos = () => {
 
                 <div className="gallery">
                     <ul>
-                        {gallery.map(({ id, img }) => (
+                        {shown.map(({ id, img }) => (
                             <li
                                 key={id}
                                 onClick={() =>
                                     openWindow("imgfile", {
                                         id,
-                                        name: "Gallery image",
+                                        name: "Photograph",
                                         icon: "/images/image.png",
                                         kind: "file",
                                         fileType: "img",

@@ -1,4 +1,4 @@
-import { Dock, Home, Navbar, Welcome } from "#components";
+import { Dock, Home, Mobile, Navbar, Welcome } from "#components";
 import { Contact, Finder, Image, Photos, Resume, Safari, Terminal, Text } from "#windows";
 import gsap from "gsap";
 
@@ -8,20 +8,23 @@ gsap.registerPlugin(Draggable);
 const App = () => {
   return (
     <main>
-      <Navbar />
-      <Welcome />
-      <Dock />
-      <Home />
+      <div className="desktop-only">
+        <Navbar />
+        <Welcome />
+        <Dock />
+        <Home />
 
-      <Image />
-      <Resume />
-      <Text />
+        <Image />
+        <Resume />
+        <Text />
 
-      <Contact />
-      <Finder />
-      <Photos />
-      <Safari />
-      <Terminal />
+        <Contact />
+        <Finder />
+        <Photos />
+        <Safari />
+        <Terminal />
+      </div>
+      <Mobile />
     </main>
   );
 };

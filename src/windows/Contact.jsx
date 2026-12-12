@@ -1,5 +1,5 @@
 import { WindowControls } from "#components";
-import { socials } from "#constants";
+import { profile, socials } from "#constants";
 import WindowWrapper from "#hoc/WindowWrapper";
 
 const Contact = () => {
@@ -7,30 +7,26 @@ const Contact = () => {
         <>
             <div id="window-header">
                 <WindowControls target="contact" />
-                <h2>Contact Me</h2>
+                <h2>Contact</h2>
+                <span className="w-10" />
             </div>
 
             <div className="p-5 space-y-5">
-                <img
-                    src="/images/jakob-3.jpg"
-                    alt="Jakob"
-                    className="w-20 rounded-full"
-                />
-
-                <h3>Let's Connect!</h3>
-                <p>Got an idea? A bug to squash? Or just wanna talk tech? I'm in.</p>
-                <p>contact@szark.org</p>
-
+                <img src="/images/jakob-3.jpg" alt={profile.name} className="w-20 h-20 rounded-full object-cover" />
+                <div>
+                    <h3>{profile.name}</h3>
+                    <p className="text-sm text-gray-600">{profile.role}</p>
+                    <p className="text-sm text-gray-500">{profile.location}</p>
+                </div>
+                <p>
+                    The fastest way to reach me is email:{" "}
+                    <a className="text-blue-600 hover:underline" href={`mailto:${profile.email}`}>{profile.email}</a>
+                </p>
                 <ul>
-                    {socials.map(({id, bg, link, icon, text}) => (
-                        <li key={id} style={{backgroundColor: bg}}>
-                            <a 
-                                href={link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title={text}
-                            >
-                                <img src={icon} alt={text} className="size-5" />
+                    {socials.map(({ id, bg, link, icon, text }) => (
+                        <li key={id} style={{ backgroundColor: bg }}>
+                            <a href={link} target="_blank" rel="noopener noreferrer" title={text}>
+                                <img src={icon} alt="" className="size-5" />
                                 <p>{text}</p>
                             </a>
                         </li>
@@ -39,8 +35,7 @@ const Contact = () => {
             </div>
         </>
     );
-}
+};
 
-const ContactWindow = WindowWrapper(Contact, "contact")
- 
+const ContactWindow = WindowWrapper(Contact, "contact");
 export default ContactWindow;

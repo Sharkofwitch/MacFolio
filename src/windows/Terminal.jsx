@@ -14,7 +14,7 @@ const Terminal = () => {
             <div className="techstack">
                 <p>
                     <span className="font-bold">@jakob %</span>
-                    show tech-stack
+                    jakob --stack --current
                 </p>
 
                 <div className="label">
@@ -37,12 +37,12 @@ const Terminal = () => {
                 </ul>
                 <div className="footnote">
                     <p>
-                        <Check size={20} /> {techStack.length} of {techStack.length} stacks loaded successfully (100%)
+                        <Check size={20} /> {techStack.length} categories, kept current by hand
                      </p>
 
                     <p className="text-black">
                         <Flag size={15} fill="black"/>
-                        Render time: 27 ms
+                        Updated December 2026
                     </p>
                 </div>
             </div>

@@ -1,12 +1,14 @@
 import { useRef } from "react";
 import { Tooltip } from "react-tooltip";
-import { dockApps } from "#constants";
+import { dockApps, locations } from "#constants";
+import useLocationStore from "#store/location";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import useWindowStore from "#store/window";
 
 const Dock = () => {
     const { openWindow, closeWindow, windows } = useWindowStore();
+    const { setActiveLocation } = useLocationStore();
     const dockRef = useRef(null);
 
     useGSAP(() => {
@@ -59,16 +61,15 @@ const Dock = () => {
     }, []);
 
     const toggleApp = (app) => {
-        if(!app.canOpen) return;
-
-        const window = windows[app.id];
-
-        if (!window) {
-            console.error(`Window not found for app: ${app.id}`);
+        if (!app.canOpen) return;
+        if (app.action === "archive") {
+            setActiveLocation(locations.trash);
+            openWindow("finder");
             return;
         }
-
-        if(window.isOpen) {
+        const win = windows[app.id];
+        if (!win) return;
+        if (win.isOpen && !win.isMinimized) {
             closeWindow(app.id);
         } else {
             openWindow(app.id);
@@ -78,7 +79,7 @@ const Dock = () => {
     return (
         <section id="dock">
             <div ref={dockRef} className="dock-container">
-                {dockApps.map(({ id, name, icon, canOpen }) => (
+                {dockApps.map(({ id, name, icon, canOpen, action }) => (
                     <div key={id} className="relative flex justify-center">
                         <button
                             type="button"
@@ -88,7 +89,7 @@ const Dock = () => {
                             data-tooltip-content={name}
                             data-tooltip-delay-show={150}
                             disabled={!canOpen}
-                            onClick={() => toggleApp({ id, canOpen })}
+                            onClick={() => toggleApp({ id, canOpen, action })}
                         >
                             <img
                                 src={`/images/${icon}`}
@@ -97,6 +98,7 @@ const Dock = () => {
                                 className={canOpen ? "" : "opacity-60"}
                             />
                         </button>
+                        {windows[id]?.isOpen ? <span className="dock-dot" /> : null}
                     </div>
                 ))}
 

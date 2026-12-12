@@ -2,39 +2,49 @@ import { locations } from "#constants";
 import useLocationStore from "#store/location";
 import useWindowStore from "#store/window";
 import { useGSAP } from "@gsap/react";
-import clsx from "clsx";
 import { Draggable } from "gsap/Draggable";
+import { useRef } from "react";
 
-const projects = locations.work?.children ?? [];
+// Featured projects live on the desktop, like folders on a real Mac.
+// Everything else is one Finder click away.
+const featured = locations.work.children.filter((folder) => folder.project?.group === "featured");
+const positions = ["top-[16vh] left-6", "top-[36vh] left-6", "top-[56vh] left-6", "top-[76vh] left-6"];
 
 const Home = () => {
-
     const { setActiveLocation } = useLocationStore();
     const { openWindow } = useWindowStore();
+    const listRef = useRef(null);
 
     const handleOpenProjectFinder = (project) => {
         setActiveLocation(project);
         openWindow("finder");
-    }
+    };
 
     useGSAP(() => {
-        Draggable.create(".folder");
-    }, [])
+        const folders = listRef.current?.querySelectorAll(".folder") ?? [];
+        const instances = [...folders].map((el, i) =>
+            Draggable.create(el, {
+                bounds: "main",
+                edgeResistance: 0.65,
+                minimumMovement: 6,
+                onClick: () => handleOpenProjectFinder(featured[i]),
+            })[0],
+        );
+        return () => instances.forEach((instance) => instance.kill());
+    }, []);
 
     return (
         <section id="home">
-            <ul>{projects.map((project) => (
-                <li
-                    key={project.id}
-                    className={clsx("group folder", project.windowPosition)}
-                    onClick={() => handleOpenProjectFinder(project)}
-                >
-                    <img src="/images/folder.png" alt={project.name} />
-                    <p>{project.name}</p>
-                </li>
-            ))}</ul>
+            <ul ref={listRef}>
+                {featured.map((project, i) => (
+                    <li key={project.id} className={`group folder ${positions[i] ?? positions[0]}`} title={project.project.tagline}>
+                        <img src="/images/folder.png" alt="" />
+                        <p>{project.name}</p>
+                    </li>
+                ))}
+            </ul>
         </section>
     );
-}
- 
+};
+
 export default Home;

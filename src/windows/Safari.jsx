@@ -1,9 +1,12 @@
 import { WindowControls } from "#components";
 import { blogPosts } from "#constants";
+import { useState } from "react";
 import WindowWrapper from "#hoc/WindowWrapper";
 import { ChevronLeft, ChevronRight, Copy, MoveRight, PanelLeft, Plus, Search, Share, ShieldHalf } from "lucide-react";
 
 const Safari = () => {
+    const [query, setQuery] = useState("");
+    const posts = blogPosts.filter((post) => `${post.title} ${post.excerpt}`.toLowerCase().includes(query.toLowerCase()));
     return (
         <>
             <div id="window-header">
@@ -23,7 +26,9 @@ const Safari = () => {
                         <Search className="icon"/>
                         <input
                             type="text"
-                            placeholder="Search or enter website name"
+                            placeholder="Search writing and links"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
                             className="flex-1"
                         />
                     </div>
@@ -37,9 +42,9 @@ const Safari = () => {
             </div>
 
             <div className="blog">
-                <h2>My Developer Blog</h2>
+                <h2>Writing &amp; Links</h2>
                 <div className="space-y-8">
-                    {blogPosts.map(({ id, image, title, date, link}) =>(
+                    {posts.map(({ id, image, title, date, link, excerpt}) =>(
                         <div key={id} className="blog-post">
                             <div className="col-span-2">
                                 <img src={image} alt={title} />
@@ -48,8 +53,9 @@ const Safari = () => {
                             <div className="content">
                                 <p>{date}</p>
                                 <h3>{title}</h3>
+                                    <p className="!text-sm text-gray-600">{excerpt}</p>
                                 <a href={link} target="_blank" rel="noopener noreferrer">
-                                    Check out the full post <MoveRight className="icon-hover" />
+                                    Open <MoveRight className="icon-hover" />
                                 </a>
                             </div>
                         </div>
