@@ -37,14 +37,10 @@ body {
   }
 
   nav {
-    @apply flex justify-between items-center bg-white/50 backdrop-blur-3xl p-2 px-5 select-none;
+    @apply relative z-[2000] flex justify-between items-center bg-white/50 backdrop-blur-3xl p-2 px-5 select-none;
 
-    div {
-      @apply flex items-center max-sm:w-full max-sm:justify-center gap-5;
-
-      &:last-child {
-        @apply max-sm:hidden;
-      }
+    .menu-left, .menu-right {
+      @apply flex items-center gap-1;
     }
 
     ul {
@@ -67,19 +63,12 @@ body {
   }
 
   #welcome {
-    @apply text-gray-200 flex flex-col justify-center items-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none max-sm:h-screen max-sm:w-full max-sm:px-10;
+    @apply text-gray-200 flex flex-col justify-center items-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none;
 
-    .small-screen {
-      @apply sm:hidden m-7 bg-red-300/20 backdrop-blur-lg p-3 rounded-md absolute top-10;
-
-      p {
-        @apply flex-1 text-[16px] text-center font-roboto text-gray-400;
-      }
-    }
   }
 
   #dock {
-    @apply absolute bottom-5 left-1/2 -translate-x-1/2 z-50 select-none max-sm:hidden;
+    @apply absolute bottom-5 left-1/2 -translate-x-1/2 z-[2000] select-none max-sm:hidden;
 
     .dock-container {
       @apply bg-white/20 backdrop-blur-md justify-between rounded-2xl p-1.5 flex items-end gap-1.5;
@@ -106,11 +95,11 @@ body {
     }
 
     .minimize {
-      @apply size-3.5 rounded-full bg-[#ffc030];
+      @apply size-3.5 rounded-full bg-[#ffc030] cursor-pointer;
     }
 
     .maximize {
-      @apply size-3.5 rounded-full bg-[#2acb42];
+      @apply size-3.5 rounded-full bg-[#2acb42] cursor-pointer;
     }
   }
 
@@ -163,7 +152,7 @@ body {
   }
 
   #terminal {
-    @apply w-xl absolute top-32 left-1/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
+    @apply w-2xl absolute top-32 left-1/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
 
     h2 {
       @apply font-bold text-sm text-center w-full;
@@ -173,23 +162,27 @@ body {
       @apply text-sm font-roboto p-5;
 
       .label {
-        @apply flex items-center ms-10 mt-7;
+        @apply grid items-center mt-7 text-gray-400;
+        grid-template-columns: 1.75rem 8.5rem 1fr;
       }
 
       .content {
-        @apply py-5 my-5 border-y border-dashed space-y-1;
+        @apply py-4 my-4 border-y border-dashed space-y-2.5;
 
         li {
+          @apply grid items-baseline text-left;
+          grid-template-columns: 1.75rem 8.5rem 1fr;
+
           .check {
-            @apply text-[#00A154] w-5;
+            @apply text-[#00A154] w-5 self-center;
           }
 
           h3 {
-            @apply font-semibold text-[#00A154] w-32 ms-5;
+            @apply font-semibold text-[#00A154];
           }
 
-          ul {
-            @apply flex items-center gap-3;
+          p {
+            @apply leading-relaxed;
           }
         }
       }
@@ -209,7 +202,7 @@ body {
   }
 
   #contact {
-    @apply max-w-2xl absolute top-60 left-5/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
+    @apply w-[540px] absolute top-48 left-5/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
 
     h2 {
       @apply font-bold text-sm text-center w-full;
@@ -220,10 +213,10 @@ body {
     }
 
     ul {
-      @apply flex items-center gap-3;
+      @apply grid grid-cols-2 gap-3;
 
       li {
-        @apply rounded-lg p-3 w-60 hover:-translate-y-0.5 hover:scale-105 origin-center transition-all duration-300;
+        @apply rounded-lg p-3 w-full hover:-translate-y-0.5 hover:scale-105 origin-center transition-all duration-300;
 
         a {
           @apply space-y-5;
@@ -237,7 +230,12 @@ body {
   }
 
   #photos {
-    @apply max-w-3xl absolute top-96 left-1/2 -translate-y-1/2 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
+    /* Positioned like #terminal/#resume: explicit top/left, no
+       translate centering. The old top-96 + -translate-y-1/2 shifted
+       the window up by half its height and the unlayered
+       translate:none override did not reliably win against the
+       compiled @apply, clipping the title bar above the menu bar. */
+    @apply absolute top-16 left-[6%] bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
 
     .sidebar {
       @apply w-3/12 flex-none bg-gray-50 border-r border-gray-200 flex flex-col p-5;
@@ -284,20 +282,14 @@ body {
             @apply row-start-1 row-span-3 col-start-4 col-span-2;
           }
 
-          &:nth-child(3) {
-            @apply row-start-4 row-span-2 col-start-3 col-span-3;
-          }
 
-          &:last-child {
-            @apply row-start-4 row-span-2 col-start-1 col-span-2;
-          }
         }
       }
     }
   }
 
   #resume {
-    @apply w-fit h-fit absolute top-16 left-7/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
+    @apply absolute top-16 left-[8%] w-[min(920px,88vw)] bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
 
     #window-header {
       h2 {
@@ -334,17 +326,22 @@ body {
     }
 
     .content {
-      @apply flex-1 p-8 bg-white max-w-2xl relative;
+      @apply flex-1 p-6 bg-white overflow-y-auto max-h-[70vh];
 
-      li {
-        @apply absolute flex items-center flex-col gap-3;
+      .finder-grid {
+        @apply grid grid-cols-4 gap-x-2 gap-y-5;
 
-        img {
-          @apply object-contain object-center size-16 relative group-hover:scale-105;
-        }
+        li {
+          @apply flex items-center flex-col gap-1.5 cursor-pointer rounded-lg p-2 hover:bg-blue-50 transition-colors;
 
-        p {
-          @apply text-sm text-center font-medium w-40;
+          img {
+            @apply object-contain object-center size-14;
+          }
+
+          p {
+            @apply text-sm text-center font-medium leading-tight;
+          }
+
         }
       }
     }
@@ -384,7 +381,7 @@ body {
         @apply absolute z-0 select-none flex items-center flex-col;
 
         img {
-          @apply group-hover:bg-gray-950/10 p-1 rounded-md;
+          @apply group-hover:bg-gray-950/10 p-1 rounded-md w-16;
         }
 
         p {
@@ -394,3 +391,2506 @@ body {
     }
   }
 }
+/* --- Refresh additions: maximized windows, dock dot, resume, mobile --- */
+.window-maximized {
+  left: 12px !important;
+  right: 12px;
+  top: 52px !important;
+  bottom: 96px;
+  width: auto !important;
+  max-width: none !important;
+  transform: none !important;
+  overflow: auto;
+  border-radius: 12px;
+}
+
+.dock-dot {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+#resume .resume-body {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0;
+  max-height: 78vh;
+}
+#resume .resume-summary {
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+#resume .resume-summary ul { margin-top: 16px; display: grid; gap: 14px; }
+#resume .resume-summary li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; }
+#resume .resume-period { font-family: var(--font-roboto); font-size: 11px; color: #6b7280; padding-top: 3px; }
+#resume .resume-pdf { background: #e5e7eb; padding: 12px; overflow-y: auto; }
+
+/* Exactly one layout renders: desktop at >=640px, iOS home screen below.
+   #mobile must default to display:none here; the flex layout is opted
+   into inside the max-width query only, so it can never overlay the
+   desktop (the previous order let the base rule win over the query). */
+#mobile { display: none; }
+@media (max-width: 639px) {
+  .desktop-only { display: none; }
+  #mobile { display: flex; }
+}
+
+#mobile {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--font-georama);
+  padding: max(10px, env(safe-area-inset-top)) 22px max(16px, env(safe-area-inset-bottom));
+  flex-direction: column;
+}
+.mobile-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 2px 6px 10px;
+}
+.mobile-island {
+  width: 96px;
+  height: 26px;
+  border-radius: 999px;
+  background: #000;
+}
+.mobile-status-icons { font-size: 11px; letter-spacing: 1px; }
+.mobile-widget {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 24px;
+  padding: 16px 18px;
+  margin: 4px 2px 26px;
+}
+.mobile-widget-date { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
+.mobile-widget h1 { font-size: 28px; font-weight: 700; line-height: 1.1; margin: 4px 0; }
+.mobile-widget p { font-size: 14px; line-height: 1.4; }
+.mobile-widget-meta { opacity: 0.85; margin-top: 6px; font-size: 12px !important; }
+.mobile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px 10px;
+  padding: 0 2px;
+}
+.mobile-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-app:active .mobile-app-icon { transform: scale(0.92); }
+.mobile-app-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s ease;
+}
+.mobile-app-icon img { width: 78%; height: 78%; object-fit: contain; }
+.mobile-app-name { font-size: 12px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+.mobile-dock {
+  margin: auto 2px 0;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px);
+  border-radius: 28px;
+  padding: 12px 10px 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.mobile-sheet {
+  position: fixed;
+  inset: 0;
+  background: #f6f6f8;
+  color: #111827;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  animation: mobile-sheet-in 0.22s ease-out;
+}
+@keyframes mobile-sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.mobile-sheet-bar {
+  display: grid;
+  grid-template-columns: 90px 1fr 90px;
+  align-items: center;
+  padding: max(14px, env(safe-area-inset-top)) 16px 12px;
+  background: rgba(246, 246, 248, 0.92);
+  border-bottom: 1px solid #e5e7eb;
+}
+.mobile-sheet-bar button { text-align: left; color: #2563eb; font-size: 16px; background: none; border: 0; }
+.mobile-sheet-bar strong { text-align: center; font-size: 16px; }
+.mobile-sheet-body {
+  overflow-y: auto;
+  padding: 18px;
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.mobile-portrait { width: 96px; height: 96px; border-radius: 24px; object-fit: cover; }
+.mobile-lead { font-size: 19px; font-weight: 650; line-height: 1.3; }
+.mobile-meta { font-family: var(--font-roboto); font-size: 11px; color: #6b7280; }
+.mobile-facts { display: grid; gap: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+.mobile-facts div { padding: 12px 14px; border-bottom: 1px solid #eef0f3; }
+.mobile-facts div:last-child { border-bottom: 0; }
+.mobile-facts dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b7280; }
+.mobile-facts dd { font-size: 14px; margin-top: 2px; }
+.mobile-list { display: grid; gap: 10px; list-style: none; }
+.mobile-list button, .mobile-list a {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: #fff;
+  border: 0;
+  border-radius: 16px;
+  padding: 14px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mobile-list img { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; flex: none; }
+.mobile-list span { display: grid; gap: 2px; flex: 1; }
+.mobile-list small { color: #4b5563; line-height: 1.35; }
+.mobile-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mobile-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+.mobile-shot { width: 100%; border-radius: 16px; }
+.mobile-links { display: grid; gap: 10px; }
+.mobile-links a {
+  background: #1d4e5f;
+  color: #fff;
+  text-align: center;
+  padding: 13px;
+  border-radius: 14px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.mobile-resume { display: grid; gap: 18px; list-style: none; }
+.mobile-org { font-style: italic; color: #6b7280; }
+
+/* Windows float above the desktop like real macOS windows. */
+#finder, #safari, #photos, #contact, #terminal, #resume, #txtfile, #imgfile {
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45), 0 6px 24px rgba(0, 0, 0, 0.32);
+}
+.dock-separator {
+  width: 1px;
+  height: 44px;
+  margin: 0 4px 6px;
+  background: rgba(255, 255, 255, 0.45);
+  align-self: flex-end;
+}
+
+/* --- Iteration 2: real macOS/iOS behaviour --- */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  background-image: url("/images/wallpaper.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: filter 0.5s ease;
+  z-index: 0;
+}
+#welcome { z-index: 1; text-shadow: 0 2px 24px rgba(0,0,0,0.35); }
+#welcome h1 span, #welcome p span { display: inline-block; }
+
+.web-app-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 22%;
+  font-family: var(--font-georama);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 14px rgba(0,0,0,0.28);
+}
+.dock-web-icon { width: 100%; height: 100%; font-size: 26px; }
+#dock .dock-icon { border-radius: 14px; }
+#dock .dock-icon img { width: 100%; height: 100%; }
+
+/* Menu bar menus + panels */
+.menu-wrap { position: relative; }
+.menu-title {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #111827;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.menu-title:hover, .menu-title.menu-open { background: rgba(0,0,0,0.10); }
+.menu-links { display: flex; align-items: center; gap: 0 !important; }
+.menu-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 230px;
+  padding: 5px;
+  border-radius: 10px;
+  background: rgba(246,246,248,0.82);
+  backdrop-filter: blur(28px) saturate(1.6);
+  border: 1px solid rgba(0,0,0,0.10);
+  box-shadow: 0 18px 50px rgba(0,0,0,0.32);
+  z-index: 3000;
+  animation: menu-in 0.12s ease-out;
+}
+.menu-right .menu-dropdown { left: auto; right: 0; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.menu-dropdown hr { border: 0; border-top: 1px solid rgba(0,0,0,0.10); margin: 5px 10px; }
+.menu-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 24px;
+  width: 100%; text-align: left; padding: 5px 10px; border-radius: 6px;
+  font-size: 14px; color: #111827; background: none; border: 0; cursor: pointer;
+}
+.menu-item:hover { background: #0a64d8; color: #fff; }
+.menu-hint { opacity: 0.55; font-size: 12px; }
+.menu-empty { padding: 6px 10px; font-size: 13px; color: #6b7280; }
+.menu-window-row { display: flex; align-items: center; }
+.menu-mini {
+  width: 24px; height: 24px; border-radius: 6px; border: 0; background: none;
+  color: #4b5563; cursor: pointer; font-size: 14px; flex: none;
+}
+.menu-mini:hover { background: rgba(0,0,0,0.10); }
+.menu-panel { min-width: 270px; padding: 14px; }
+.panel-title { font-size: 13px; font-weight: 700; color: #111827; margin-bottom: 8px; }
+.panel-row { display: flex; justify-content: space-between; font-size: 14px; color: #111827; }
+.panel-note { font-size: 12px; color: #6b7280; margin-top: 6px; line-height: 1.45; }
+.calendar-panel { text-align: center; min-width: 190px; }
+.calendar-day { font-size: 52px; font-weight: 300; line-height: 1.05; color: #111827; }
+.cc-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 18px;
+  padding: 7px 0; font-size: 14px; color: #111827;
+}
+.cc-button {
+  border: 0; border-radius: 8px; padding: 5px 10px; cursor: pointer;
+  background: rgba(0,0,0,0.07); font-size: 13px; font-weight: 600;
+}
+.cc-switch {
+  width: 44px; height: 26px; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(0,0,0,0.18); position: relative; transition: background 0.18s;
+  flex: none;
+}
+.cc-switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  transition: transform 0.18s;
+}
+.cc-switch.on { background: #34c759; }
+.cc-switch.on::after { transform: translateX(18px); }
+.cc-row input[type="range"] { width: 130px; accent-color: #0a64d8; }
+
+/* Dark glass (Control Center) */
+.dark-glass nav { background: rgba(28,28,32,0.55); }
+.dark-glass .menu-title { color: #f3f4f6; }
+.dark-glass .menu-title:hover, .dark-glass .menu-title.menu-open { background: rgba(255,255,255,0.14); }
+.dark-glass .menu-title img { filter: invert(1); }
+.dark-glass #dock .dock-container { background: rgba(28,28,32,0.45); }
+.dark-glass #window-header { background: #2c2c30; border-color: rgba(255,255,255,0.10); color: #d1d5db; }
+
+/* Spotlight */
+.spotlight-backdrop {
+  position: fixed; inset: 0; z-index: 4000;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding-top: 16vh;
+}
+.spotlight {
+  width: min(640px, 92vw);
+  border-radius: 16px;
+  background: rgba(246,246,248,0.78);
+  backdrop-filter: blur(36px) saturate(1.7);
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 30px 90px rgba(0,0,0,0.45);
+  overflow: hidden;
+  animation: menu-in 0.14s ease-out;
+}
+.spotlight-field {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 20px; color: #6b7280;
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+.spotlight-field input {
+  flex: 1; border: 0; outline: 0; background: none;
+  font-size: 24px; font-weight: 300; color: #111827;
+}
+.spotlight-results { list-style: none; padding: 6px; max-height: 46vh; overflow-y: auto; }
+.spotlight-results button {
+  display: grid; grid-template-columns: 74px 1fr; column-gap: 12px;
+  width: 100%; text-align: left; padding: 8px 12px; border: 0;
+  border-radius: 9px; background: none; cursor: pointer; color: #111827;
+}
+.spotlight-results button.selected { background: #0a64d8; color: #fff; }
+.spotlight-kind { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.65; padding-top: 3px; }
+.spotlight-name { font-size: 15px; font-weight: 600; }
+.spotlight-detail { grid-column: 2; font-size: 12.5px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spotlight-empty { padding: 14px; font-size: 14px; color: #6b7280; }
+
+/* Desktop context menu, brightness, power */
+.context-menu {
+  position: fixed; z-index: 3500; min-width: 230px; padding: 5px;
+  border-radius: 10px; background: rgba(246,246,248,0.85);
+  backdrop-filter: blur(28px) saturate(1.6);
+  border: 1px solid rgba(0,0,0,0.10);
+  box-shadow: 0 18px 50px rgba(0,0,0,0.32);
+  animation: menu-in 0.12s ease-out;
+}
+.context-menu button {
+  display: block; width: 100%; text-align: left; padding: 5px 10px;
+  border: 0; border-radius: 6px; background: none; cursor: pointer;
+  font-size: 14px; color: #111827;
+}
+.context-menu button:hover { background: #0a64d8; color: #fff; }
+.context-menu hr { border: 0; border-top: 1px solid rgba(0,0,0,0.10); margin: 5px 10px; }
+.brightness-overlay { position: fixed; inset: 0; background: #000; pointer-events: none; z-index: 5000; }
+.power-overlay {
+  position: fixed; inset: 0; z-index: 6000; background: #000; border: 0;
+  display: grid; place-items: center; cursor: pointer; color: #9ca3af;
+}
+.power-hint { font-size: 14px; opacity: 0.7; animation: power-pulse 2.4s ease-in-out infinite; }
+.power-button {
+  width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,0.25); color: #e5e7eb;
+  animation: power-pulse 2.4s ease-in-out infinite;
+}
+@keyframes power-pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+/* Traffic lights: glyphs on group hover, grey when inactive */
+#window-controls button {
+  display: grid; place-items: center;
+  font-size: 10px; line-height: 1; color: rgba(0,0,0,0.55);
+}
+#window-controls button span { opacity: 0; transition: opacity 0.12s; transform: translateY(-0.5px); }
+#window-controls:hover button span { opacity: 1; }
+#window-controls.inactive button { background: #d4d4d8 !important; }
+
+/* Finder chrome */
+.finder-toolbar { display: flex; align-items: center; gap: 14px; }
+.finder-nav { display: flex; gap: 2px; }
+.finder-nav button, .finder-view-toggle button {
+  width: 28px; height: 24px; display: grid; place-items: center;
+  border: 0; border-radius: 6px; background: none; color: #4b5563; cursor: pointer;
+}
+.finder-nav button:hover:not(:disabled), .finder-view-toggle button:hover { background: rgba(0,0,0,0.08); }
+.finder-nav button:disabled { opacity: 0.3; cursor: default; }
+.finder-tools { display: flex; align-items: center; gap: 10px; }
+.finder-view-toggle { display: flex; background: rgba(0,0,0,0.06); border-radius: 7px; padding: 2px; }
+.finder-view-toggle button.active { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.18); color: #111827; }
+.finder-search {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(0,0,0,0.06); border-radius: 7px; padding: 4px 9px; color: #6b7280;
+}
+.finder-search input { border: 0; outline: 0; background: none; font-size: 13px; width: 110px; color: #111827; }
+.finder-list { list-style: none; }
+.finder-list li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 7px 10px; border-radius: 8px; cursor: pointer;
+}
+.finder-list li:nth-child(odd) { background: rgba(0,0,0,0.03); }
+.finder-list li:hover { background: #e8f0fe; }
+.finder-list img { width: 26px; height: 26px; object-fit: contain; }
+.finder-list-name { font-size: 14px; font-weight: 500; color: #1f2937; flex: 1; }
+.finder-list-meta { font-size: 12px; color: #9ca3af; font-family: var(--font-roboto); }
+.finder-status {
+  display: flex; justify-content: space-between;
+  padding: 6px 14px; font-size: 12px; color: #6b7280;
+  background: #f9fafb; border-top: 1px solid #e5e7eb;
+  border-radius: 0 0 12px 12px;
+}
+
+/* Safari + Photos chrome */
+.safari-sidebar {
+  width: 210px; flex: none; padding: 18px 12px;
+  background: rgba(0,0,0,0.03); border-right: 1px solid #e5e7eb;
+}
+.safari-sidebar h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #9ca3af; margin: 0 8px 8px; }
+.safari-sidebar ul { list-style: none; display: grid; gap: 2px; }
+.safari-sidebar button {
+  width: 100%; text-align: left; border: 0; background: none; cursor: pointer;
+  padding: 7px 9px; border-radius: 8px; font-size: 13px; color: #374151; line-height: 1.35;
+}
+.safari-sidebar button:hover { background: rgba(0,0,0,0.06); }
+.safari-sidebar button.active { background: #dbeafe; color: #1d4ed8; }
+#safari .blog-post { cursor: pointer; border-radius: 12px; padding: 10px; margin: -10px; }
+#safari .blog-post.blog-current { background: rgba(10,100,216,0.05); }
+#safari .icon:disabled { opacity: 0.3; }
+.photos-search {
+  border: 1px solid #d1d5db; border-radius: 8px; padding: 4px 10px;
+  font-size: 13px; width: 150px; outline: 0; color: #111827;
+}
+.photos-note { font-size: 12px; color: #6b7280; padding: 14px 12px 0; line-height: 1.5; }
+.photos-note a { color: #2563eb; }
+
+/* Mobile: pages, dots, today widgets, indicator, sheet feel */
+.mobile-pages {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0 -22px;
+}
+.mobile-pages::-webkit-scrollbar { display: none; }
+.mobile-page {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  padding: 0 22px;
+  overflow: hidden;
+}
+.mobile-status-icons { display: inline-flex; align-items: center; gap: 6px; }
+.mobile-widget { display: flex; gap: 14px; align-items: center; }
+.mobile-widget-photo {
+  width: 64px; height: 64px; border-radius: 18px; object-fit: cover; flex: none;
+}
+.mobile-widget h1 { font-size: 24px; }
+.mobile-app-icon.web { font-size: 26px; font-weight: 700; }
+.mobile-glyph-img { width: 55% !important; height: 55% !important; filter: invert(1); }
+.mobile-dots { display: flex; justify-content: center; gap: 7px; padding: 12px 0 10px; }
+.mobile-dots span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255,255,255,0.45); transition: background 0.2s;
+}
+.mobile-dots span.active { background: #fff; }
+.mobile-dock { margin-top: 0; }
+.mobile-dock .mobile-app-icon { width: 58px; height: 58px; }
+.mobile-home-indicator {
+  display: block; width: 134px; height: 5px; border-radius: 999px;
+  background: rgba(255,255,255,0.85); margin: 8px auto 0;
+}
+.mobile-today {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 4px;
+}
+.mobile-today .mobile-widget { margin: 0; display: block; }
+.mobile-today .wide { grid-column: span 2; }
+.mobile-today-day { font-size: 44px; font-weight: 300; line-height: 1.05; }
+.mobile-today-focus { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.mobile-widget-link {
+  margin-top: 8px; border: 0; background: none; cursor: pointer;
+  color: #fff; font-weight: 700; font-size: 14px; padding: 0;
+}
+.mobile-sheet { animation: mobile-sheet-in 0.28s cubic-bezier(0.32, 0.72, 0.24, 1); transform-origin: 50% 92%; }
+@keyframes mobile-sheet-in {
+  from { transform: scale(0.9) translateY(30px); opacity: 0; border-radius: 36px; }
+  to { transform: none; opacity: 1; border-radius: 0; }
+}
+.mobile-sheet-indicator {
+  position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%);
+  width: 134px; height: 22px; border: 0; background: none; cursor: pointer;
+}
+.mobile-sheet-indicator::after {
+  content: ""; display: block; width: 134px; height: 5px; border-radius: 999px;
+  background: rgba(0,0,0,0.55); margin: 8px auto 0;
+}
+
+/* --- Iteration 3: Gallery size/viewer, Resume, live Terminal --- */
+/* Gallery opens at a usable size: below the menu bar, above the
+   dock, never clipped. Cascade offset (+56/+44) stays on-screen. */
+#photos {
+  top: 64px;
+  left: 6%;
+  /* Tailwind v4 -translate-y-1/2 uses the standalone `translate`
+     property; transform:none alone left the window shifted up by
+     half its height, clipping the title bar above the menu bar. */
+  transform: none;
+  translate: none;
+  width: min(880px, 90vw);
+  max-width: 90vw;
+  height: min(600px, calc(100dvh - 190px));
+  display: flex;
+  flex-direction: column;
+}
+#photos .photos-body { display: flex; flex: 1; min-height: 0; position: relative; width: 100%; }
+#photos .sidebar { overflow-y: auto; }
+#photos .sidebar li p { flex: 1; }
+.photos-count { font-size: 11px; color: #9ca3af; font-family: var(--font-roboto); }
+#photos .gallery { flex: 1; min-width: 0; overflow-y: auto; padding: 16px; }
+#photos .gallery ul {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  grid-template-rows: none; list-style: none;
+}
+#photos .gallery li:first-child,
+#photos .gallery li:nth-child(2) { grid-row: auto; grid-column: auto; }
+#photos .gallery li button {
+  display: block; width: 100%; padding: 0; border: 0; background: none;
+  cursor: pointer; text-align: left;
+}
+#photos .gallery li img {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px;
+  display: block; transition: transform 0.15s ease;
+}
+#photos .gallery li button:hover img { transform: scale(1.02); }
+#photos .gallery li span {
+  display: block; font-size: 12px; color: #4b5563; padding: 5px 2px 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.photos-status { font-size: 12px; color: #9ca3af; text-align: center; padding: 14px 0 2px; }
+.photos-viewer {
+  position: absolute; inset: 0; z-index: 5;
+  background: rgba(12, 12, 16, 0.96);
+  display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+  padding: 18px 10px;
+}
+.photos-viewer figure { margin: 0; text-align: center; min-width: 0; }
+.photos-viewer figure img {
+  max-width: 100%; max-height: calc(100dvh - 330px); object-fit: contain;
+  border-radius: 8px; margin: 0 auto;
+}
+.photos-viewer figcaption { color: #d1d5db; font-size: 13px; padding-top: 12px; }
+.photos-viewer-nav {
+  width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center;
+  justify-self: center;
+}
+.photos-viewer-nav:hover { background: rgba(255,255,255,0.28); }
+.photos-viewer-close {
+  position: absolute; top: 12px; right: 12px; z-index: 6;
+  width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center;
+}
+
+/* Resume: PDF is the content, side column carries only extras. */
+#resume {
+  top: 56px; left: 7%;
+  width: min(820px, 90vw);
+  height: min(680px, calc(100dvh - 170px));
+  display: flex; flex-direction: column;
+}
+#resume .resume-body {
+  display: grid; grid-template-columns: auto 240px; flex: 1; min-height: 0;
+  max-height: none;
+}
+#resume .resume-pdf {
+  background: #e5e7eb; padding: 16px; overflow-y: auto;
+  display: flex; justify-content: center; align-items: flex-start;
+}
+.resume-side {
+  padding: 20px; overflow-y: auto; background: #fbfbfc;
+  border-left: 1px solid #e5e7eb;
+}
+.resume-side-title { font-weight: 700; color: #111827; font-size: 15px; }
+.resume-facts { margin-top: 14px; display: grid; gap: 12px; }
+.resume-facts dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #9ca3af; }
+.resume-facts dd { font-size: 13.5px; color: #1f2937; margin-top: 2px; line-height: 1.4; }
+.resume-actions { display: grid; gap: 8px; margin-top: 20px; }
+.resume-actions a {
+  display: flex; align-items: center; gap: 8px;
+  background: #1d4e5f; color: #fff; text-decoration: none;
+  font-size: 13.5px; font-weight: 600; padding: 10px 12px; border-radius: 10px;
+}
+.resume-actions a:hover { background: #256a80; }
+.resume-note { font-size: 12.5px; color: #6b7280; line-height: 1.55; margin-top: 18px; }
+.resume-note code { font-family: var(--font-roboto); background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 5px; }
+
+/* Live Terminal, dark like real macOS Terminal. */
+#terminal {
+  top: 84px; left: 9%;
+  width: min(780px, 92vw);
+  height: min(520px, calc(100dvh - 200px));
+  display: flex; flex-direction: column;
+  background: #1c1c1e;
+}
+#terminal .terminal-header {
+  background: #2c2c2e; border-bottom: 1px solid rgba(255,255,255,0.08);
+  color: #d1d5db;
+}
+#terminal .terminal-header h2 { font-weight: 600; font-size: 13px; text-align: center; flex: 1; color: #e5e7eb; }
+.terminal-header-spacer { width: 52px; }
+.terminal-body {
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding: 14px 16px 18px;
+  font-family: var(--font-roboto); font-size: 13px; line-height: 1.55;
+  color: #e5e7eb; cursor: text;
+}
+.terminal-body p { white-space: pre-wrap; word-break: break-word; margin: 0; }
+.terminal-in { color: #fff; font-weight: 600; }
+.terminal-out { color: #c9d1d9; }
+.terminal-out a { color: #58a6ff; text-decoration: none; }
+.terminal-out a:hover { text-decoration: underline; }
+.terminal-form { display: flex; gap: 8px; align-items: baseline; }
+.terminal-form label { color: #fff; font-weight: 600; white-space: nowrap; }
+.terminal-form input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none;
+  color: #fff; font: inherit; caret-color: #fff; padding: 0;
+}
+
+/* --- Iteration 3 mobile: lock screen, island, CC, search, jiggle --- */
+.mobile-dark-wall::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: rgba(0,0,0,0.45);
+}
+#mobile { isolation: isolate; }
+.mobile-cc-button { background: none; border: 0; color: #fff; cursor: pointer; padding: 2px; }
+.mobile-plane { font-size: 12px; }
+.mobile-island {
+  border: 0; cursor: pointer; color: #fff;
+  display: grid; place-items: center;
+  transition: width 0.45s cubic-bezier(0.32,0.72,0.24,1), height 0.45s cubic-bezier(0.32,0.72,0.24,1), border-radius 0.45s;
+  overflow: hidden; padding: 0 12px;
+}
+.mobile-island.active { width: min(300px, 62vw); height: 38px; border-radius: 24px; }
+.mobile-island.expanded { height: 74px; border-radius: 28px; }
+.mobile-island-content {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  font-size: 13px; text-align: left;
+}
+.mobile-island-text { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.mobile-island-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobile-island-text small { color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobile-island-bolt { color: #4ade80; }
+.mobile-island-face { color: #4ade80; font-size: 16px; }
+.mobile-island-art {
+  width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #7c3aed, #db2777); font-size: 13px; flex: none;
+}
+.mobile-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; flex: none; }
+.mobile-eq span { width: 3px; height: 5px; border-radius: 2px; background: #4ade80; }
+.mobile-eq.playing span { animation: eq-bounce 0.7s ease-in-out infinite alternate; }
+.mobile-eq.playing span:nth-child(2) { animation-delay: 0.15s; }
+.mobile-eq.playing span:nth-child(3) { animation-delay: 0.3s; }
+.mobile-eq.playing span:nth-child(4) { animation-delay: 0.45s; }
+@keyframes eq-bounce { from { height: 4px; } to { height: 14px; } }
+
+.mobile-lockscreen {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding-top: 9vh; text-align: center;
+}
+.mobile-lock-date { font-size: 17px; font-weight: 600; text-shadow: 0 1px 8px rgba(0,0,0,0.4); }
+.mobile-lock-time {
+  font-size: 84px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em;
+  text-shadow: 0 2px 18px rgba(0,0,0,0.35);
+}
+.mobile-lock-notification {
+  margin-top: 34px; width: 100%; display: flex; gap: 11px; text-align: left;
+  background: rgba(255,255,255,0.22); backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.25); border-radius: 22px; padding: 13px 15px;
+}
+.mobile-lock-notification img { width: 38px; height: 38px; border-radius: 10px; flex: none; }
+.mobile-lock-notification p { font-size: 14px; line-height: 1.4; }
+.mobile-lock-notification p span { float: right; color: rgba(255,255,255,0.75); font-size: 12px; }
+.mobile-lock-actions {
+  margin-top: auto; width: 100%; display: flex; justify-content: space-between;
+  padding: 0 26px 18px;
+}
+.mobile-lock-actions button {
+  width: 50px; height: 50px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(0,0,0,0.35); backdrop-filter: blur(12px); font-size: 21px;
+}
+.mobile-lock-actions button.on { background: #fff; }
+.mobile-unlock {
+  background: none; border: 0; color: #fff; cursor: pointer;
+  font-size: 14px; font-weight: 600; padding: 8px 18px 2px;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+}
+
+.mobile-dots-row { position: relative; display: grid; place-items: center; }
+.mobile-search-pill {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  border: 0; cursor: pointer; color: #fff; font-size: 12px; font-weight: 600;
+  background: rgba(255,255,255,0.22); backdrop-filter: blur(14px);
+  padding: 5px 12px; border-radius: 999px;
+}
+.mobile-app-wrap { position: relative; display: grid; justify-items: center; }
+.mobile-app-wrap.jiggling .mobile-app { animation: jiggle 0.28s ease-in-out infinite alternate; }
+.mobile-app-wrap.jiggling:nth-child(odd) .mobile-app { animation-delay: 0.14s; }
+@keyframes jiggle { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.mobile-jiggle-minus {
+  position: absolute; top: -7px; left: calc(50% - 38px); z-index: 2;
+  width: 22px; height: 22px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(240,240,245,0.95); color: #111; font-size: 16px; line-height: 1;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+.mobile-jiggle-done {
+  position: absolute; top: 0; right: 22px; border: 0; cursor: pointer;
+  background: rgba(255,255,255,0.85); color: #111; font-weight: 700;
+  padding: 6px 16px; border-radius: 999px; font-size: 14px;
+}
+.mobile-photo-widget { padding: 0 !important; overflow: hidden; position: relative; border: 0; cursor: pointer; text-align: left; }
+.mobile-photo-widget img { width: 100%; height: 100%; min-height: 118px; object-fit: cover; display: block; }
+.mobile-photo-widget span {
+  position: absolute; left: 12px; bottom: 10px; color: #fff; font-size: 13px; font-weight: 700;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+}
+
+.mobile-cc-backdrop {
+  position: fixed; inset: 0; z-index: 30;
+  background: rgba(20,20,28,0.35); backdrop-filter: blur(22px);
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: max(54px, env(safe-area-inset-top)) 18px 18px;
+}
+.mobile-cc {
+  width: 100%; max-width: 360px; border-radius: 30px; padding: 18px;
+  background: rgba(44,44,52,0.72); border: 1px solid rgba(255,255,255,0.16);
+  animation: menu-in 0.22s ease-out;
+}
+.mobile-cc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.mobile-cc-grid button {
+  border: 0; cursor: pointer; border-radius: 20px; padding: 13px 4px;
+  background: rgba(255,255,255,0.14); color: #fff; font-size: 11px; font-weight: 600;
+  display: grid; gap: 6px; justify-items: center;
+}
+.mobile-cc-grid button span {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255,255,255,0.18); font-size: 17px;
+}
+.mobile-cc-grid button.on span { background: #0a84ff; }
+.mobile-cc-slider {
+  display: grid; gap: 8px; margin-top: 16px; color: #fff;
+  font-size: 13px; font-weight: 600;
+}
+.mobile-cc-slider input { width: 100%; accent-color: #fff; height: 28px; }
+.mobile-cc-close {
+  width: 100%; margin-top: 14px; border: 0; cursor: pointer;
+  background: rgba(255,255,255,0.16); color: #fff; font-weight: 700;
+  padding: 11px; border-radius: 16px;
+}
+.mobile-search {
+  position: fixed; inset: 0; z-index: 30; overflow-y: auto;
+  background: rgba(24,24,32,0.45); backdrop-filter: blur(26px);
+  padding: max(54px, env(safe-area-inset-top)) 22px 30px;
+}
+.mobile-search-field {
+  display: flex; align-items: center; gap: 9px; color: #fff;
+  background: rgba(255,255,255,0.18); border-radius: 13px; padding: 9px 13px;
+}
+.mobile-search-field input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none;
+  color: #fff; font-size: 16px;
+}
+.mobile-search-field input::placeholder { color: rgba(255,255,255,0.65); }
+.mobile-search-field button { background: none; border: 0; color: #fff; font-size: 15px; cursor: pointer; }
+.mobile-search-grid { margin-top: 28px; }
+.mobile-search-empty { color: #fff; text-align: center; margin-top: 40px; font-size: 15px; }
+.mobile-toast {
+  position: fixed; left: 50%; bottom: 118px; transform: translateX(-50%);
+  z-index: 40; max-width: 86vw; text-align: center;
+  background: rgba(28,28,32,0.88); color: #fff; font-size: 13.5px; font-weight: 600;
+  padding: 11px 16px; border-radius: 16px; box-shadow: 0 12px 34px rgba(0,0,0,0.4);
+}
+.mobile-flashlight {
+  position: fixed; inset: 0; z-index: 25; pointer-events: none;
+  background: radial-gradient(circle at 50% 0%, rgba(255,255,240,0.5), rgba(255,255,240,0.08) 55%, transparent 75%);
+}
+.mobile-dim { position: fixed; inset: 0; z-index: 24; pointer-events: none; background: #000; }
+
+/* --- Iteration 4: window structure, chrome stays put --- */
+/* Every window is a flex column: fixed header, scrolling body.
+   Inline display is "" when open (WindowWrapper), so this applies;
+   "none" when closed/minimized still wins. */
+#finder, #safari, #photos, #contact, #terminal, #resume, #txtfile, #imgfile {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 150px);
+}
+#window-header { flex: none; }
+#finder > div:not(#window-header),
+#safari > div:not(#window-header),
+#contact > div:not(#window-header),
+#txtfile > div:not(#window-header),
+#imgfile > div:not(#window-header) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+#finder .content { max-height: none; }
+#safari .blog { overflow-y: auto; min-height: 0; }
+.window-maximized {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: none;
+}
+.window-maximized > div:not(#window-header) {
+  flex: 1;
+  min-height: 0;
+}
+/* Viewer letterbox: clean black, image contained, never clipped
+   by the window chrome. */
+.photos-viewer { background: #000; }
+.photos-viewer figure {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%; min-height: 0;
+}
+.photos-viewer figure img {
+  max-height: calc(100% - 44px);
+  width: auto; height: auto;
+}
+/* Terminal: visible thin scrollbar. */
+.terminal-body { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.35) transparent; }
+.terminal-body::-webkit-scrollbar { width: 8px; }
+.terminal-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.30); border-radius: 999px; }
+.terminal-body::-webkit-scrollbar-track { background: transparent; }
+/* Resume PDF column fills its grid cell so width tracks window. */
+#resume .resume-body { grid-template-columns: minmax(0, 1fr) 240px; }
+#resume .resume-pdf { min-width: 0; }
+#resume .resume-pdf .react-pdf__Page { box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
+/* Window menu: unmistakably a dropdown, like the Apple menu. */
+.menu-dropdown {
+  background: rgba(246,246,248,0.94);
+  top: calc(100% + 8px);
+}
+
+/* Maximized Resume: cap the window instead of stretching the PDF
+   pane across the full desktop (~425px grey gutters each side at
+   1920px). PDF column + 240px sidebar fill the capped width. */
+#resume.window-maximized {
+  left: 50% !important;
+  right: auto;
+  width: min(1180px, calc(100vw - 24px)) !important;
+  transform: translateX(-50%) !important;
+  translate: none !important;
+}
+.window-maximized { translate: none !important; }
+
+/* --- Iteration 5: mobile design system (iOS consistency) ---
+   One material, one radius scale, one type scale, SF system font.
+   All selectors are mobile-scoped; desktop is untouched. */
+#mobile {
+  --m-glass: rgba(255,255,255,0.20);
+  --m-glass-border: rgba(255,255,255,0.28);
+  --m-blur: blur(24px) saturate(1.6);
+  --m-r-widget: 24px;
+  --m-r-icon: 13.5px;
+  --m-blue: #007aff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  height: 100dvh;
+  padding: max(8px, env(safe-area-inset-top)) 20px max(10px, env(safe-area-inset-bottom));
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#mobile button { font-family: inherit; }
+.mobile-glyph { flex: none; display: block; }
+
+/* Status bar: iOS proportions, island truly centered */
+.mobile-status {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  min-height: 44px; padding: 0 4px 6px; font-size: 15px; font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.mobile-status time { justify-self: start; padding-left: 14px; font-variant-numeric: tabular-nums; }
+.mobile-cc-button { justify-self: end; padding: 6px 2px 6px 14px; min-height: 44px; display: grid; place-items: center; }
+.mobile-island { width: 118px; height: 33px; border-radius: 999px; padding: 0 14px; }
+.mobile-island.active { width: min(300px, 64vw); height: 40px; }
+.mobile-island.expanded { height: 76px; border-radius: 30px; }
+.mobile-island-face, .mobile-island-bolt { color: #30d158; display: grid; place-items: center; }
+.mobile-island-timer { color: #ffd60a; display: grid; place-items: center; }
+.mobile-island-art { width: 26px; height: 26px; border-radius: 7px; color: #fff; }
+.mobile-eq span { background: #30d158; }
+
+/* Pages: paging snaps, Today scrolls vertically instead of clipping */
+.mobile-pages { margin: 0 -20px; overscroll-behavior: contain; scroll-behavior: smooth; }
+.mobile-page { padding: 4px 20px 0; overflow: hidden; }
+.mobile-page-today { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 8px; }
+.mobile-page-today::-webkit-scrollbar { display: none; }
+
+/* Widgets: one family — same material, radius, padding, type */
+.mobile-widget {
+  background: var(--m-glass); backdrop-filter: var(--m-blur);
+  border: 1px solid var(--m-glass-border); border-radius: var(--m-r-widget);
+  padding: 16px; margin: 0 0 24px; color: #fff; text-align: left;
+}
+.mobile-widget-date {
+  font-size: 12px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.05em; color: rgba(255,255,255,0.78);
+}
+.mobile-widget h1 { font-size: 25px; font-weight: 700; letter-spacing: -0.01em; margin: 3px 0 2px; }
+.mobile-widget p { font-size: 14px; line-height: 1.4; }
+.mobile-widget-meta { color: rgba(255,255,255,0.78); font-size: 13px !important; margin-top: 5px; }
+.mobile-widget-photo { width: 62px; height: 62px; border-radius: 16px; }
+.mobile-widget-main { font-size: 16px !important; margin-top: 5px; line-height: 1.35; }
+.mobile-widget-link {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 10px;
+  min-height: 36px; padding: 7px 14px; border-radius: 999px;
+  background: rgba(255,255,255,0.24); color: #fff;
+  font-size: 14px; font-weight: 600;
+}
+.mobile-widget-link:active { background: rgba(255,255,255,0.38); }
+
+/* Today grid: fixed rhythm, equal small widgets, no overflow */
+.mobile-today { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 2px; }
+.mobile-today .mobile-widget { margin: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.mobile-today .small { aspect-ratio: 1; justify-content: flex-start; }
+.mobile-today .wide { grid-column: span 2; min-height: 118px; justify-content: center; }
+.mobile-today-day { font-size: 46px; font-weight: 300; line-height: 1.05; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.mobile-today-month { color: rgba(255,255,255,0.85); font-size: 14px; }
+.mobile-today-focus { font-size: 16px; font-weight: 600; line-height: 1.4; margin-top: 5px; }
+.mobile-photo-widget { padding: 0 !important; overflow: hidden; position: relative; width: 100%; }
+.mobile-photo-widget img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.mobile-photo-widget span {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 14px 12px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.55));
+  font-size: 13px; font-weight: 600; text-shadow: none;
+}
+
+/* Home grid + dock: one icon size, one squircle, 11px labels */
+.mobile-grid { grid-template-columns: repeat(4, 60px); justify-content: space-between; gap: 22px 0; padding: 0; }
+.mobile-app { gap: 5px; min-width: 60px; min-height: 44px; }
+.mobile-app-icon {
+  width: 60px; height: 60px; border-radius: var(--m-r-icon);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.22), inset 0 0 0 0.5px rgba(0,0,0,0.08);
+}
+.mobile-app-icon img { width: 100%; height: 100%; object-fit: cover; }
+.mobile-app-icon img.mobile-glyph-img { width: 52% !important; height: 52% !important; object-fit: contain; }
+.mobile-app-icon.web { font-size: 27px; font-weight: 700; letter-spacing: -0.01em; }
+.mobile-app-name { font-size: 11px; font-weight: 500; letter-spacing: 0.01em; text-shadow: 0 1px 5px rgba(0,0,0,0.5); }
+.mobile-dock {
+  margin: 0; padding: 12px 16px; border-radius: 32px;
+  background: var(--m-glass); backdrop-filter: var(--m-blur);
+  border: 1px solid var(--m-glass-border);
+  grid-template-columns: repeat(4, 60px); justify-content: space-between;
+}
+.mobile-dock .mobile-app-icon { width: 60px; height: 60px; }
+
+/* Page dots + search pill, iOS arrangement */
+.mobile-dots-row { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 0 12px; }
+.mobile-dots { padding: 0; }
+.mobile-search-pill {
+  position: static; transform: none; display: inline-flex; align-items: center; gap: 5px;
+  background: var(--m-glass); backdrop-filter: var(--m-blur);
+  border: 1px solid var(--m-glass-border);
+  font-size: 12px; font-weight: 600; padding: 6px 13px; min-height: 30px;
+}
+.mobile-home-indicator { margin-top: 9px; }
+
+/* Jiggle: iOS minus badge + Done pill */
+.mobile-jiggle-minus {
+  top: -6px; left: calc(50% - 37px); width: 23px; height: 23px;
+  background: rgba(242,242,247,0.97); color: #1c1c1e; font-size: 17px; font-weight: 600;
+}
+.mobile-jiggle-done { top: 2px; right: 20px; z-index: 5; padding: 7px 17px; font-size: 14px; }
+
+/* Lock screen */
+.mobile-lockscreen { padding-top: 6vh; }
+.mobile-lock-date { font-size: 18px; font-weight: 600; }
+.mobile-lock-time { font-size: 88px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mobile-lock-notification {
+  background: var(--m-glass); backdrop-filter: var(--m-blur);
+  border: 1px solid var(--m-glass-border); border-radius: var(--m-r-widget); padding: 14px 16px;
+}
+.mobile-lock-notification img { border-radius: var(--m-r-icon); }
+.mobile-lock-actions { padding: 0 30px 16px; }
+.mobile-lock-actions button {
+  width: 52px; height: 52px; display: grid; place-items: center; color: #fff;
+  background: rgba(0,0,0,0.32); backdrop-filter: var(--m-blur);
+}
+.mobile-lock-actions button.on { background: #fff; color: #1c1c1e; }
+.mobile-unlock { font-size: 14px; padding: 10px 20px 4px; min-height: 44px; }
+
+/* Control Center: iOS circles on one glass panel */
+.mobile-cc-backdrop { background: rgba(16,16,22,0.30); backdrop-filter: blur(28px) saturate(1.5); }
+.mobile-cc {
+  border-radius: 34px; padding: 22px 20px 18px;
+  background: rgba(40,40,48,0.62); backdrop-filter: var(--m-blur);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.mobile-cc-grid { gap: 14px 8px; }
+.mobile-cc-grid button { background: none; border-radius: 0; padding: 0; font-size: 11px; gap: 7px; min-height: 44px; }
+.mobile-cc-grid button span {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(255,255,255,0.20); color: #fff;
+  transition: background 0.18s ease;
+}
+.mobile-cc-grid button.on span { background: var(--m-blue); }
+.mobile-cc-slider {
+  margin-top: 20px; padding: 13px 16px; border-radius: 22px;
+  background: rgba(255,255,255,0.14); font-size: 13px;
+}
+.mobile-cc-slider input { accent-color: #fff; height: 30px; }
+.mobile-cc-close { margin-top: 14px; padding: 12px; border-radius: 18px; background: rgba(255,255,255,0.16); min-height: 46px; }
+
+/* Spotlight search */
+.mobile-search { background: rgba(20,20,28,0.42); backdrop-filter: blur(30px) saturate(1.5); padding-left: 20px; padding-right: 20px; }
+.mobile-search-field { border-radius: 12px; padding: 10px 13px; background: rgba(255,255,255,0.20); min-height: 44px; }
+.mobile-search-field input { font-family: inherit; }
+.mobile-search-field button { min-height: 32px; padding: 4px 2px 4px 10px; }
+
+/* Sheets: one iOS pattern for every app */
+.mobile-sheet { background: #f2f2f7; color: #1c1c1e; }
+.mobile-sheet-bar {
+  grid-template-columns: 1fr auto 1fr; min-height: 52px;
+  padding: max(10px, env(safe-area-inset-top)) 12px 8px;
+  background: rgba(242,242,247,0.86); backdrop-filter: blur(20px) saturate(1.6);
+  border-bottom: 0.5px solid rgba(60,60,67,0.18);
+}
+.mobile-sheet-bar button {
+  display: inline-flex; align-items: center; gap: 1px; justify-self: start;
+  color: var(--m-blue); font-size: 17px; min-height: 44px; padding: 0 8px 0 2px;
+}
+.mobile-sheet-bar strong { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.mobile-sheet-body {
+  padding: 16px 16px max(34px, env(safe-area-inset-bottom));
+  gap: 16px; font-size: 16px; line-height: 1.5;
+  overscroll-behavior: contain; -webkit-user-select: text; user-select: text;
+}
+.mobile-portrait { width: 88px; height: 88px; border-radius: 22px; }
+.mobile-lead { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+.mobile-meta { font-family: inherit; font-size: 13px; color: #8a8a8e; }
+
+/* Grouped inset lists (iOS Settings style) */
+.mobile-list { gap: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+.mobile-list li { position: relative; }
+.mobile-list li + li::before {
+  content: ""; position: absolute; top: 0; left: 72px; right: 0;
+  border-top: 0.5px solid rgba(60,60,67,0.16);
+}
+.mobile-list button, .mobile-list a {
+  border-radius: 0; padding: 11px 16px; gap: 13px; min-height: 56px; background: #fff;
+}
+.mobile-list button:active, .mobile-list a:active { background: #e9e9ee; }
+.mobile-list img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
+.mobile-list strong { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.mobile-list small { font-size: 13.5px; color: #6e6e73; }
+.mobile-list .mobile-meta { font-size: 12.5px; }
+.mobile-facts { border-radius: 16px; }
+.mobile-facts div { padding: 11px 16px; border-bottom: 0.5px solid rgba(60,60,67,0.14); }
+.mobile-facts dt { font-size: 12px; color: #8a8a8e; letter-spacing: 0.04em; }
+.mobile-facts dd { font-size: 15px; }
+.mobile-gallery { gap: 6px; }
+.mobile-gallery img { border-radius: 12px; }
+.mobile-shot { border-radius: 16px; }
+.mobile-links { gap: 10px; }
+.mobile-links a {
+  background: var(--m-blue); border-radius: 13px; padding: 14px;
+  font-size: 16px; font-weight: 600; min-height: 50px;
+  display: grid; place-items: center;
+}
+.mobile-links a:active { background: #0062cc; }
+.mobile-resume { gap: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+.mobile-resume li { padding: 12px 16px; position: relative; }
+.mobile-resume li + li::before {
+  content: ""; position: absolute; top: 0; left: 16px; right: 0;
+  border-top: 0.5px solid rgba(60,60,67,0.16);
+}
+.mobile-org { font-style: normal; color: #6e6e73; font-size: 14px; }
+.mobile-toast { border-radius: 999px; bottom: calc(128px + env(safe-area-inset-bottom)); font-size: 14px; }
+
+/* --- Iteration 6: mobile sharpening (motion, fidelity, QoL) ---
+   Spring easing everywhere, finger-tracked gestures, large titles,
+   vertical brightness pill, reduced-motion respect. Mobile-scoped. */
+#mobile {
+  --m-spring: cubic-bezier(0.32, 0.72, 0.24, 1);
+  --m-spring-soft: cubic-bezier(0.25, 0.9, 0.3, 1.08);
+}
+#mobile button, #mobile a { touch-action: manipulation; }
+
+/* Paging: native snap + rubber band; smooth-scroll fought the snap */
+.mobile-pages { scroll-behavior: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; }
+.mobile-page { scroll-snap-stop: always; }
+.mobile-page-today { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+
+/* Press feedback: quick in, springy out */
+.mobile-app-icon { transition: transform 0.28s var(--m-spring-soft); }
+.mobile-app:active .mobile-app-icon { transform: scale(0.9); transition-duration: 0.08s; }
+.mobile-widget-link, .mobile-search-pill, .mobile-jiggle-done, .mobile-cc-close {
+  transition: transform 0.28s var(--m-spring-soft), background 0.18s ease;
+}
+.mobile-widget-link:active, .mobile-search-pill:active,
+.mobile-jiggle-done:active, .mobile-cc-close:active { transform: scale(0.95); }
+.mobile-cc-grid button span { transition: background 0.2s ease, transform 0.28s var(--m-spring-soft); }
+.mobile-cc-grid button:active span { transform: scale(0.9); }
+.mobile-lock-actions button { transition: transform 0.3s var(--m-spring-soft), background 0.2s ease, color 0.2s ease; }
+.mobile-lock-actions button:active { transform: scale(1.18); }
+.mobile-list button, .mobile-list a, .mobile-links a { transition: background 0.15s ease, transform 0.28s var(--m-spring-soft); }
+.mobile-links a:active { transform: scale(0.98); }
+.mobile-row-chevron { color: #c7c7cc; display: grid; place-items: center; flex: none; }
+.mobile-links a { display: flex; align-items: center; justify-content: center; gap: 7px; }
+
+/* Home screen details */
+.mobile-status { text-shadow: 0 1px 6px rgba(0,0,0,0.35); }
+.mobile-app-name { text-shadow: 0 1px 3px rgba(0,0,0,0.55), 0 0 12px rgba(0,0,0,0.35); }
+.mobile-dock { border-radius: 36px; padding: 14px 16px; }
+.mobile-dots span { width: 7px; height: 7px; background: rgba(255,255,255,0.38); transition: background 0.25s ease, transform 0.3s var(--m-spring-soft); }
+.mobile-dots span.active { background: #fff; transform: scale(1.15); }
+.mobile-widget-main { font-size: 17px !important; font-weight: 600; letter-spacing: -0.01em; }
+.mobile-widget-main strong { font-weight: 700; }
+.mobile-photo-fade { animation: mobile-photo-in 0.7s ease both; }
+@keyframes mobile-photo-in { from { opacity: 0.25; } to { opacity: 1; } }
+
+/* Jiggle: tighter wobble, badge pops in */
+.mobile-app-wrap.jiggling .mobile-app { animation: jiggle 0.22s ease-in-out infinite alternate; }
+.mobile-jiggle-minus { animation: mobile-pop 0.3s var(--m-spring-soft) both; }
+@keyframes mobile-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Dynamic Island: spring resize + content crossfade, tabular digits */
+.mobile-island {
+  transition: width 0.5s var(--m-spring-soft), height 0.5s var(--m-spring-soft),
+    border-radius 0.5s var(--m-spring), padding 0.5s var(--m-spring);
+}
+.mobile-island:active { transform: scale(0.97); }
+.mobile-island-content { animation: mobile-island-in 0.38s var(--m-spring) both; }
+@keyframes mobile-island-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-island-text strong { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.mobile-eq { height: 15px; align-items: center; }
+.mobile-eq span { height: 15px; transform: scaleY(0.32); transform-origin: center; }
+.mobile-eq.playing span { animation: eq-bounce 0.62s ease-in-out infinite alternate; }
+.mobile-eq.playing span:nth-child(2) { animation-duration: 0.48s; }
+.mobile-eq.playing span:nth-child(3) { animation-duration: 0.74s; }
+.mobile-eq.playing span:nth-child(4) { animation-duration: 0.55s; }
+@keyframes eq-bounce { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+
+/* Lock screen: finger-tracked swipe, iOS type, stacked material */
+.mobile-lockscreen { transition: transform 0.45s var(--m-spring), opacity 0.45s ease; touch-action: pan-y; will-change: transform; }
+.mobile-lock-date { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.mobile-lock-time { font-size: clamp(76px, 24vw, 92px); font-weight: 700; }
+.mobile-lock-notification { box-shadow: 0 10px 34px rgba(0,0,0,0.22); }
+.mobile-lock-notification p:first-child { font-size: 15px; }
+.mobile-lock-notification p { font-size: 15px; line-height: 1.38; }
+
+/* Sheets: app-open spring, animated close, drag snap-back,
+   home scales/dims behind, large title -> navbar title */
+.mobile-sheet {
+  animation: mobile-sheet-in 0.42s var(--m-spring) backwards;
+  transform-origin: 50% 88%;
+  transition: transform 0.42s var(--m-spring), border-radius 0.42s var(--m-spring);
+  will-change: transform;
+}
+.mobile-sheet.dragging { transition: none; animation: none; }
+.mobile-sheet.closing {
+  animation: none;
+  transform: translateY(46px) scale(0.92);
+  border-radius: 38px;
+  opacity: 0;
+  transition: transform 0.3s var(--m-spring), opacity 0.26s ease, border-radius 0.3s var(--m-spring);
+  pointer-events: none;
+}
+@keyframes mobile-sheet-in {
+  from { transform: translateY(38px) scale(0.92); opacity: 0; border-radius: 38px; }
+  to { transform: none; opacity: 1; border-radius: 0; }
+}
+.mobile-pages, .mobile-dots-row, .mobile-dock {
+  transition: transform 0.42s var(--m-spring), filter 0.42s ease, opacity 0.42s ease;
+}
+#mobile.mobile-sheet-open .mobile-pages,
+#mobile.mobile-sheet-open .mobile-dots-row,
+#mobile.mobile-sheet-open .mobile-dock {
+  transform: scale(0.96);
+  filter: brightness(0.72);
+}
+.mobile-sheet-bar strong { opacity: 0; transform: translateY(4px); transition: opacity 0.25s ease, transform 0.3s var(--m-spring); }
+.mobile-sheet-bar strong.visible { opacity: 1; transform: none; }
+.mobile-large-title {
+  font-size: 34px; font-weight: 700; letter-spacing: -0.02em;
+  line-height: 1.12; margin: 2px 2px 2px; color: #1c1c1e;
+}
+.mobile-section-header {
+  font-size: 13px; font-weight: 400; text-transform: uppercase;
+  letter-spacing: 0.03em; color: #8a8a8e; margin: 10px 16px -8px;
+}
+.mobile-sheet-body { -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+
+/* Control Center + Search + Toast entrances */
+.mobile-cc-backdrop { animation: mobile-fade-in 0.3s ease both; }
+.mobile-cc { animation: mobile-cc-in 0.44s var(--m-spring) both; transform-origin: 88% 0; }
+@keyframes mobile-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mobile-cc-in {
+  from { opacity: 0; transform: translateY(-26px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-cc-brightness {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-top: 20px; padding: 14px 18px; border-radius: 24px;
+  background: rgba(255,255,255,0.14); color: #fff;
+  font-size: 15px; font-weight: 600;
+}
+.mobile-brightness-pill {
+  position: relative; width: 54px; height: 118px; border-radius: 999px;
+  background: rgba(255,255,255,0.22); overflow: hidden; flex: none;
+  display: grid; place-items: end center; padding-bottom: 14px;
+  color: #1c1c1e; cursor: pointer; touch-action: none;
+  outline: none;
+}
+.mobile-brightness-pill:focus-visible { box-shadow: 0 0 0 3px rgba(255,255,255,0.65); }
+.mobile-brightness-fill {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: #fff; border-radius: 999px;
+  transition: height 0.08s linear;
+}
+.mobile-brightness-pill .mobile-glyph { position: relative; z-index: 1; }
+.mobile-search { animation: mobile-fade-in 0.3s ease both; }
+.mobile-search-field, .mobile-search-grid { animation: mobile-search-in 0.4s var(--m-spring) both; }
+@keyframes mobile-search-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-toast { animation: mobile-toast-in 0.42s var(--m-spring-soft) both; }
+@keyframes mobile-toast-in {
+  from { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* Short/landscape phones: keep everything reachable */
+@media (max-width: 639px) and (max-height: 540px) {
+  .mobile-page { overflow-y: auto; scrollbar-width: none; }
+  .mobile-page::-webkit-scrollbar { display: none; }
+  .mobile-widget { margin-bottom: 16px; }
+  .mobile-grid { gap: 16px 0; }
+  .mobile-lock-time { font-size: 64px; }
+  .mobile-lockscreen { padding-top: 2vh; }
+}
+
+/* Reduced motion: calm everything down */
+@media (prefers-reduced-motion: reduce) {
+  #mobile *, #mobile *::before, #mobile *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .mobile-app-wrap.jiggling .mobile-app { animation: none; }
+}
+
+/* --- Iteration 7: iPhone-verified defect fixes ---
+   CC material, island geometry, icon artwork, home balance,
+   sheet chrome/scroll, paging direction, first-load flash.
+   Mobile-scoped; desktop untouched. */
+
+/* Safari needs the -webkit- prefix for backdrop-filter; without it
+   every glass surface rendered as plain translucency on device. */
+.mobile-widget, .mobile-dock, .mobile-search-pill,
+.mobile-lock-notification, .mobile-lock-actions button,
+.mobile-cc-backdrop, .mobile-cc, .mobile-search,
+.mobile-sheet-bar {
+  -webkit-backdrop-filter: var(--m-blur);
+}
+.mobile-cc-backdrop { -webkit-backdrop-filter: blur(34px) saturate(1.5); }
+.mobile-search { -webkit-backdrop-filter: blur(30px) saturate(1.5); }
+.mobile-sheet-bar { -webkit-backdrop-filter: blur(20px) saturate(1.6); }
+
+/* 1. Control Center: real iOS material + integrated brightness.
+   Strong dim+blur behind, panel is its own glass card; toggles in
+   a 2x2 card, brightness pill is a column inside the panel grid —
+   nothing detached, nothing overflowing. */
+.mobile-cc-backdrop {
+  background: rgba(8, 8, 14, 0.52);
+  backdrop-filter: blur(34px) saturate(1.5);
+  z-index: 40;
+}
+.mobile-cc {
+  width: min(350px, calc(100vw - 36px));
+  background: rgba(38, 38, 46, 0.58);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  overflow: hidden;
+}
+.mobile-cc-main {
+  display: grid; grid-template-columns: 1fr 74px; gap: 14px;
+  align-items: stretch;
+}
+.mobile-cc-grid {
+  grid-template-columns: 1fr 1fr; gap: 16px 8px;
+  background: rgba(255,255,255,0.13);
+  border-radius: 26px; padding: 18px 10px;
+  align-content: center;
+}
+.mobile-cc-brightness {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  margin: 0; padding: 0; background: none; border-radius: 0;
+}
+.mobile-brightness-pill {
+  flex: 1; width: 100%; min-height: 150px; height: auto;
+  border-radius: 26px;
+  background: rgba(255,255,255,0.18);
+  padding-bottom: 16px;
+}
+.mobile-brightness-fill { border-radius: 0; }
+.mobile-brightness-pill .mobile-glyph {
+  color: #fff; mix-blend-mode: difference;
+}
+.mobile-cc-brightness-label {
+  font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.85);
+}
+.mobile-cc-close { background: rgba(255,255,255,0.18); }
+
+/* 2. Dynamic Island: overlay centered on the status bar, capped so
+   time/battery are never pushed or clipped; camera dot when idle;
+   idle island does not invite taps. */
+.mobile-status { position: relative; z-index: 20; }
+.mobile-island-wrap {
+  position: absolute; left: 0; right: 0; top: 0;
+  display: flex; justify-content: center;
+  pointer-events: none;
+}
+.mobile-island {
+  pointer-events: auto;
+  width: 112px; height: 32px; padding: 0 12px;
+  position: relative; flex: none;
+}
+.mobile-island:not(.active) { pointer-events: none; cursor: default; }
+.mobile-island.active { width: min(248px, calc(100vw - 152px)); height: 38px; }
+.mobile-island.expanded {
+  width: min(300px, calc(100vw - 132px)); height: 78px; border-radius: 30px;
+}
+.mobile-island-camera {
+  position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+  width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #2c3e55 0 26%, #10161f 55%, #000 100%);
+  box-shadow: inset 0 0 2px rgba(120,160,220,0.7);
+}
+
+/* 3. Icon artwork: glyph tiles + plain marks, full-bleed photos */
+.mobile-glyph-tile { color: #fff; }
+.mobile-app-icon img.mobile-plain-img {
+  width: 62% !important; height: 62% !important; object-fit: contain;
+}
+.mobile-lock-notif-icon {
+  width: 38px; height: 38px; border-radius: var(--m-r-icon); flex: none;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(160deg, #30d158, #159947);
+}
+.mobile-list-icon {
+  width: 42px; height: 42px; border-radius: 10px; flex: none;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(160deg, #64b5f6, #1e6fd9);
+}
+
+/* 4. Home balance: widget row fills the empty lower third */
+.mobile-home-widgets {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  margin-top: 26px;
+}
+.mobile-home-widgets .mobile-widget {
+  margin: 0; display: flex; flex-direction: column; align-items: flex-start;
+  min-height: 132px;
+}
+.mobile-home-widgets .mobile-widget-link { margin-top: auto; }
+.mobile-widget-sub { color: rgba(255,255,255,0.8); font-size: 13px; margin-top: 1px; }
+
+/* 5. Sheets: status bar + island persist above the sheet (iOS),
+   dark status glyphs on light sheet, home indicator clear of
+   content, body actually scrolls (flex child with min-height 0 —
+   without it the grid body grew past the sheet and Facts were
+   unreachable). */
+.mobile-sheet {
+  z-index: 15;
+  padding-top: calc(max(8px, env(safe-area-inset-top)) + 50px);
+}
+.mobile-sheet-bar { padding-top: 4px; }
+#mobile.mobile-sheet-open .mobile-status {
+  color: #1c1c1e; text-shadow: none;
+}
+.mobile-sheet-body {
+  flex: 1; min-height: 0;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+.mobile-sheet-indicator {
+  height: 36px; bottom: max(2px, env(safe-area-inset-bottom));
+  z-index: 2;
+}
+.mobile-sheet-indicator::after { margin-top: 15px; }
+
+/* 6. Paging back: Today may scroll vertically but must not trap
+   horizontal gestures — pan-x allowed, no x overscroll trapping. */
+.mobile-page-today {
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: auto;
+  overscroll-behavior-y: contain;
+}
+.mobile-pages { overscroll-behavior-x: contain; }
+.mobile-dots-row { touch-action: pan-x; padding-left: 24px; padding-right: 24px; }
+
+/* 7. First-load: wallpaper-toned backdrop, no white flash */
+@media (max-width: 639px) {
+  html, body { background-color: #173f4d; }
+}
+
+/* --- Iteration 8: iPhone-verified defect fixes (21:31 check) ---
+   WKWebView does not render backdrop-filter, so no surface may rely
+   on blur for legibility. Mobile-scoped; desktop untouched. */
+
+/* 1. Control Center: nearly opaque backdrop + single opaque panel.
+   Blur stays as enhancement only. No nested card outline; the
+   brightness pill is a column of the panel grid, label and Close
+   live inside the panel, nothing can overlap content behind. */
+.mobile-cc-backdrop {
+  background: rgba(9, 9, 15, 0.84);
+  backdrop-filter: blur(34px) saturate(1.5);
+  -webkit-backdrop-filter: blur(34px) saturate(1.5);
+}
+.mobile-cc {
+  display: flex; flex-direction: column;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 110px);
+  background: rgba(28, 28, 36, 0.94);
+  border: 1px solid rgba(255,255,255,0.14);
+  overflow: hidden;
+}
+.mobile-cc-main { flex: none; align-items: stretch; }
+.mobile-cc-grid {
+  background: transparent; border-radius: 0; padding: 6px 2px;
+  align-content: center;
+}
+.mobile-cc-grid button span { background: rgba(255,255,255,0.22); }
+.mobile-cc-grid button.on span { background: var(--m-blue); }
+.mobile-cc-brightness {
+  height: 100%; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.mobile-brightness-pill {
+  flex: 1 1 auto; min-height: 0; height: auto; width: 100%;
+  background: rgba(255,255,255,0.24);
+}
+.mobile-cc-brightness-label { color: rgba(255,255,255,0.9); text-align: center; }
+.mobile-cc-close {
+  flex: none; width: 100%; margin-top: 16px;
+  background: rgba(255,255,255,0.20); color: #fff;
+}
+
+/* Same opacity robustness for the other blur-dependent surfaces.
+   Widgets/dock sit on the wallpaper and stay glass, just denser. */
+#mobile { --m-glass: rgba(255,255,255,0.26); }
+.mobile-search { background: rgba(16, 16, 24, 0.80); }
+.mobile-lock-notification { background: rgba(28, 32, 38, 0.45); }
+.mobile-sheet-bar { background: rgba(242,242,247,0.94); }
+
+/* 2. Status bar right cluster. Root cause: .mobile-island-wrap is
+   absolutely positioned, so it leaves the grid flow and the CC
+   button fell into the middle (auto) column, hidden under the
+   island; its glyphs were also hardcoded white, invisible on the
+   light sheet. Pin time/glyphs to columns 1/3, inherit color
+   (white on home/lock, dark on sheets), cap island width so it
+   can never cover either cluster. */
+.mobile-status time { grid-column: 1; }
+.mobile-island-wrap { z-index: 1; }
+.mobile-cc-button {
+  grid-column: 3; justify-self: end;
+  position: relative; z-index: 2;
+  color: inherit;
+}
+.mobile-status-icons { color: inherit; }
+#mobile.mobile-sheet-open .mobile-cc-button { color: #1c1c1e; }
+.mobile-island.active { width: min(248px, calc(100vw - 168px)); }
+.mobile-island.expanded { width: min(300px, calc(100vw - 168px)); }
+
+/* 4. Sheet scrolling. Root cause: the body was a grid scroll
+   container; WKWebView mis-measures grid content height, so the
+   scroll range ended at the Facts heading with blank below.
+   Block layout scrolls reliably; spacing via sibling margins,
+   end spacer as a real block (Safari drops scroll-container
+   bottom padding when content overflows). */
+.mobile-sheet-bar { flex: none; }
+.mobile-sheet-body {
+  display: block;
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 16px;
+}
+.mobile-sheet-body > * + * { margin-top: 16px; }
+.mobile-sheet-body > .mobile-section-header { margin: 28px 16px 8px; }
+.mobile-sheet-body > .mobile-section-header + * { margin-top: 0; }
+.mobile-sheet-body::after {
+  content: ""; display: block;
+  height: calc(64px + env(safe-area-inset-bottom));
+}
+.mobile-facts { display: block; }
+.mobile-portrait { display: block; }
+
+/* 5. Today page: last widget fully reachable (bottom padding on
+   the inner grid, not just the scroll container) and slightly
+   shorter wide widgets so the initial view shows no sliver. */
+.mobile-page-today { padding-bottom: 24px; }
+.mobile-today { gap: 12px; padding-bottom: 24px; }
+.mobile-today .wide { min-height: 104px; }
+
+/* --- Iteration 9: Control Center ghosting in WKWebView ---
+   backdrop-filter does not render there, so at panel alpha 0.94 /
+   backdrop 0.84 home content still faintly showed through.
+   Panel effectively opaque and backdrop dim stronger; blur stays
+   as a Safari-only enhancement. Labels/toggles/containment
+   unchanged. Mobile-scoped; desktop untouched. */
+.mobile-cc-backdrop {
+  background: rgba(7, 7, 12, 0.92);
+  backdrop-filter: blur(34px) saturate(1.5);
+  -webkit-backdrop-filter: blur(34px) saturate(1.5);
+}
+.mobile-cc {
+  background: rgba(26, 26, 34, 0.98);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+}
+
+/* --- Iteration 10: third mobile sharpening ---
+   Icon-origin app morph, Notification Center, widget quality
+   (calendar grid, track progress, focus ring), Photos viewer,
+   mini Terminal, grouped search, wallpaper variants, jiggle
+   reset. Mobile-scoped; desktop untouched. */
+
+/* App open/close morphs from the tapped icon (transform-origin
+   is set inline from the icon rect). */
+@keyframes mobile-sheet-in {
+  from { transform: scale(0.16); opacity: 0.4; border-radius: 44px; }
+  to { transform: none; opacity: 1; border-radius: 0; }
+}
+.mobile-sheet { animation: mobile-sheet-in 0.46s var(--m-spring) backwards; }
+.mobile-sheet.closing {
+  transform: scale(0.16);
+  border-radius: 44px;
+  opacity: 0;
+  transition: transform 0.34s var(--m-spring), opacity 0.28s ease, border-radius 0.34s var(--m-spring);
+}
+
+/* Status time is the Notification Center affordance */
+.mobile-status-time {
+  grid-column: 1; justify-self: start; background: none; border: 0;
+  color: inherit; font: inherit; padding: 0; min-height: 44px;
+  display: grid; align-items: center; cursor: pointer;
+}
+.mobile-status-time time { padding-left: 14px; }
+
+/* Notification Center: opaque-enough material (WKWebView has no
+   backdrop-filter), iOS stack cards, clear-all. */
+.mobile-nc {
+  position: fixed; inset: 0; z-index: 45;
+  display: flex; flex-direction: column; align-items: stretch;
+  padding: calc(max(8px, env(safe-area-inset-top)) + 54px) 16px max(14px, env(safe-area-inset-bottom));
+  background: rgba(14, 18, 24, 0.88);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  backdrop-filter: blur(30px) saturate(1.5);
+  color: #fff; overflow-y: auto;
+  animation: mobile-nc-in 0.44s var(--m-spring) both;
+}
+@keyframes mobile-nc-in {
+  from { opacity: 0; transform: translateY(-34px); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-nc-date { text-align: center; font-size: 17px; font-weight: 600; }
+.mobile-nc-time {
+  text-align: center; font-size: 64px; font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums;
+}
+.mobile-nc-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 22px 4px 10px;
+}
+.mobile-nc-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.mobile-nc-head button {
+  background: rgba(255,255,255,0.20); color: #fff; border: 0;
+  border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+  min-height: 32px; cursor: pointer;
+}
+.mobile-nc-card {
+  display: flex; gap: 12px; align-items: flex-start; text-align: left;
+  width: 100%; margin-bottom: 10px; padding: 14px 16px;
+  background: rgba(44, 48, 56, 0.92); color: #fff; border: 0;
+  border-radius: var(--m-r-widget); cursor: pointer; font: inherit;
+  animation: mobile-search-in 0.4s var(--m-spring) both;
+}
+.mobile-nc-card > span:last-child { display: grid; gap: 2px; font-size: 15px; line-height: 1.38; }
+.mobile-nc-card small { color: rgba(255,255,255,0.65); font-size: 13px; }
+.mobile-nc-empty { text-align: center; color: rgba(255,255,255,0.75); margin-top: 30px; font-size: 15px; }
+.mobile-nc-close {
+  margin-top: auto; min-height: 44px; background: none; border: 0; cursor: pointer;
+}
+.mobile-nc .mobile-home-indicator { margin: 0 auto; }
+
+/* Widgets: calendar month grid, track progress, focus ring */
+.mobile-calendar-widget { justify-content: flex-start; }
+.mobile-calendar-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0;
+  width: 100%; margin-top: 8px; text-align: center;
+  font-size: 11.5px; font-variant-numeric: tabular-nums;
+}
+.mobile-calendar-grid span { padding: 2.5px 0; border-radius: 999px; color: rgba(255,255,255,0.92); }
+.mobile-calendar-grid .mobile-calendar-head {
+  color: rgba(255,255,255,0.6); font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+}
+.mobile-calendar-grid .today { background: #ff453a; color: #fff; font-weight: 700; }
+.mobile-track-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.mobile-track-art {
+  width: 46px; height: 46px; flex: none; border-radius: 11px;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(150deg, #7d5ba6, #2e7d94);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.30);
+}
+.mobile-track-progress {
+  display: block; width: 100%; height: 5px; margin-top: 12px;
+  border-radius: 999px; background: rgba(255,255,255,0.28); overflow: hidden;
+}
+.mobile-home-widgets .mobile-track-progress { margin-top: 10px; }
+.mobile-track-progress > span {
+  display: block; height: 100%; border-radius: 999px; background: #fff;
+  transition: width 1s linear;
+}
+.mobile-track-times {
+  display: flex; justify-content: space-between; width: 100%; margin-top: 5px;
+  font-size: 11.5px; color: rgba(255,255,255,0.75); font-variant-numeric: tabular-nums;
+}
+.mobile-focus-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.mobile-focus-row strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.mobile-ring { flex: none; }
+.mobile-ring circle:last-child { transition: stroke-dashoffset 1s linear; }
+
+/* Photos: 3-column grid + full-screen viewer with swipe */
+.mobile-gallery { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.mobile-gallery button { padding: 0; border: 0; background: none; cursor: pointer; display: block; }
+.mobile-gallery img { border-radius: 4px; display: block; }
+.mobile-viewer {
+  position: fixed; inset: 0; z-index: 50; background: #000; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(max(8px, env(safe-area-inset-top)) + 44px) 0 max(20px, env(safe-area-inset-bottom));
+  animation: mobile-fade-in 0.3s ease both;
+}
+.mobile-viewer img {
+  max-width: 100%; max-height: 68dvh; object-fit: contain;
+  animation: mobile-photo-in 0.35s ease both;
+}
+.mobile-viewer p { margin-top: 16px; font-size: 15px; font-weight: 600; }
+.mobile-viewer small { color: rgba(255,255,255,0.65); font-size: 13px; margin-top: 3px; text-transform: capitalize; }
+.mobile-viewer-close {
+  position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 48px); right: 16px;
+  width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255,255,255,0.18); color: #fff; font-size: 20px; line-height: 1;
+}
+.mobile-viewer-nav { display: flex; gap: 18px; margin-top: 18px; }
+.mobile-viewer-nav button {
+  width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255,255,255,0.16); color: #fff; display: grid; place-items: center;
+}
+.mobile-viewer-nav button:active { background: rgba(255,255,255,0.32); transform: scale(0.94); }
+
+/* Mini Terminal sheet */
+.mobile-term {
+  background: #111113; color: #e8e8ea; border-radius: 16px;
+  padding: 14px 16px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere;
+}
+.mobile-term p { margin: 0 0 4px; }
+.mobile-term form { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.mobile-term form span { color: #30d158; font-weight: 700; }
+.mobile-term input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: none;
+  color: inherit; font: inherit; padding: 6px 0; caret-color: #30d158;
+}
+.mobile-copy-mail {
+  background: rgba(0,122,255,0.12); color: var(--m-blue); border: 0;
+  border-radius: 13px; padding: 14px; font-size: 16px; font-weight: 600;
+  min-height: 50px; cursor: pointer; font-family: inherit;
+}
+.mobile-copy-mail:active { background: rgba(0,122,255,0.22); transform: scale(0.98); }
+
+/* Search: grouped headers, suggested/recent */
+.mobile-search-header {
+  color: rgba(255,255,255,0.85); font-size: 15px; font-weight: 700;
+  letter-spacing: -0.01em; margin: 20px 2px 12px; text-align: left;
+}
+.mobile-search { overflow-y: auto; }
+
+/* Wallpaper variants: calm treatments over the bundled wallpaper.
+   Overlay tints work without backdrop-filter (WKWebView). */
+#mobile.mobile-wall-1::before, #mobile.mobile-wall-2::before, #mobile.mobile-wall-3::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  transition: background 0.5s ease;
+}
+#mobile.mobile-wall-1::before { background: linear-gradient(180deg, rgba(88,44,92,0.42), rgba(20,24,60,0.48)); }
+#mobile.mobile-wall-2::before { background: rgba(24,24,28,0.62); }
+#mobile.mobile-wall-3::before { background: linear-gradient(180deg, rgba(4,34,52,0.55), rgba(2,16,28,0.66)); }
+#mobile { isolation: isolate; position: relative; }
+
+/* Jiggle reset pill mirrors Done */
+.mobile-jiggle-reset {
+  position: absolute; top: 2px; left: 20px; z-index: 5;
+  padding: 7px 17px; font-size: 14px; font-weight: 600;
+  background: rgba(242,242,247,0.97); color: #1c1c1e; border: 0;
+  border-radius: 999px; cursor: pointer; min-height: 36px;
+  animation: mobile-pop 0.3s var(--m-spring-soft) both;
+}
+
+/* --- Iteration 11: iPhone verification fixes (22:24) ---
+   NC opacity/island, sheet indicator gesture, focus ring +
+   widget clipping, Photos viewer/grid, Terminal duplication,
+   CC wallpaper glyph/brightness proportions, Projects rows,
+   paging from icons. Mobile-scoped; desktop untouched. */
+
+/* 1. NC: strong dim/opaque (WKWebView: no backdrop-filter) */
+.mobile-nc {
+  background: rgba(10, 13, 18, 0.94);
+  z-index: 60;
+}
+.mobile-nc-card { background: rgba(48, 52, 60, 0.98); }
+.mobile-nc-empty {
+  background: rgba(48, 52, 60, 0.98); border-radius: var(--m-r-widget);
+  padding: 22px 16px; margin-top: 6px;
+}
+
+/* 2. Sheet indicator: generous bottom hit area */
+.mobile-sheet-indicator {
+  width: min(260px, 70vw); height: 52px;
+  bottom: 0; touch-action: pan-y;
+}
+.mobile-sheet-indicator::after { margin-top: 32px; }
+
+/* 3. Focus ring contrast + compact home/Today layout so widget
+   buttons are fully visible without scroll on iPhone heights */
+.mobile-ring { filter: drop-shadow(0 1px 4px rgba(0,0,0,0.35)); }
+.mobile-page { padding-top: 2px; }
+.mobile-widget { margin-bottom: 18px; }
+.mobile-grid { gap: 18px 0; }
+.mobile-home-widgets { margin-top: 20px; gap: 12px; }
+.mobile-home-widgets .mobile-widget {
+  min-height: 0; padding: 14px;
+}
+.mobile-home-widgets .mobile-widget-link { margin-top: 10px; min-height: 34px; }
+.mobile-dots-row { padding: 10px 0 9px; gap: 6px; }
+.mobile-dock { padding: 12px 16px; }
+.mobile-today { gap: 11px; }
+.mobile-today .wide { min-height: 0; padding: 14px 16px; }
+.mobile-today .small { aspect-ratio: auto; min-height: 148px; }
+.mobile-calendar-grid span { padding: 1.8px 0; }
+@media (max-width: 639px) and (max-height: 760px) {
+  .mobile-widget-photo { width: 52px; height: 52px; }
+  .mobile-widget h1 { font-size: 22px; }
+  .mobile-grid { gap: 14px 0; }
+  .mobile-home-widgets { margin-top: 16px; }
+  .mobile-home-widgets .mobile-widget { padding: 12px; }
+  .mobile-today .small { min-height: 132px; }
+}
+
+/* 4. Photos: viewer controls clear of safe area; grid fills sheet */
+.mobile-viewer {
+  padding-top: calc(max(14px, env(safe-area-inset-top)) + 64px);
+}
+.mobile-viewer-close {
+  top: calc(max(14px, env(safe-area-inset-top)) + 56px);
+  width: 44px; height: 44px;
+}
+.mobile-photos-meta { color: #6e6e73; font-size: 14px; margin: 0 2px; }
+.mobile-gallery { gap: 5px; }
+.mobile-gallery img { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; }
+
+/* 6. CC brightness: iOS proportion, fill + sun readable */
+.mobile-cc-main { grid-template-columns: 1fr 60px; }
+.mobile-brightness-pill {
+  width: 56px; margin: 0 auto; border-radius: 28px;
+  background: rgba(255,255,255,0.28);
+}
+.mobile-brightness-fill { background: #fff; }
+.mobile-brightness-pill .mobile-glyph { color: #1c1c1e; mix-blend-mode: normal; }
+
+/* 7. Projects rows: square icon tile, text gets the width.
+   Root cause: .mobile-list span {flex:1} also stretched the
+   icon span into a wide pill. */
+.mobile-list button > span:nth-child(2),
+.mobile-list a > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.mobile-list .mobile-list-icon {
+  flex: 0 0 42px; width: 42px; height: 42px; aspect-ratio: 1;
+}
+.mobile-list .mobile-row-chevron { flex: 0 0 auto; }
+.mobile-list strong, .mobile-list small { overflow-wrap: anywhere; }
+
+/* 8. Paging swipe may start on icons: let horizontal pans reach
+   the pages scroller; taps still register as clicks. */
+#mobile button, #mobile a { touch-action: pan-x pan-y; }
+.mobile-app { touch-action: pan-x pan-y; }
+.mobile-sheet-body button, .mobile-sheet-body a,
+.mobile-cc button, .mobile-search button, .mobile-nc button { touch-action: manipulation; }
+
+/* --- Iteration 12: iPhone verification fixes (22:29) ---
+   NC fully opaque, Today stack fits initial view, viewer X
+   above photo. Mobile-scoped; desktop untouched. */
+
+/* 1. Notification Center: alpha 1.0 everywhere (WKWebView has
+   no backdrop-filter, 0.94 still ghosted). Opaque dark
+   wallpaper-toned gradient; cards/empty/head button solid.
+   Entrance animates transform only — fading opacity itself
+   ghosted home content through during the animation. */
+.mobile-nc {
+  background: linear-gradient(180deg, #10161d 0%, #0a0e13 100%);
+  animation: mobile-nc-in-solid 0.44s var(--m-spring) both;
+}
+@keyframes mobile-nc-in-solid {
+  from { transform: translateY(-34px); }
+  to { transform: none; }
+}
+.mobile-nc-card { background: #2c3038; animation: none; }
+.mobile-nc-empty { background: #2c3038; }
+.mobile-nc-head button { background: #343a44; }
+
+/* 2. Today stack compacted so every widget fits the initial
+   view at iPhone heights (Focus ring/25:00/label fully
+   visible, no clipped sliver at rest); scroll remains only
+   as a safety net on shorter screens. */
+.mobile-page-today { padding-top: 0; }
+.mobile-today { gap: 10px; padding-bottom: 16px; }
+.mobile-today .small { min-height: 126px; padding: 11px 14px; }
+.mobile-today .wide { padding: 11px 16px; }
+.mobile-calendar-grid {
+  margin-top: 5px; font-size: 10.5px; line-height: 1.15;
+}
+.mobile-calendar-grid span { padding: 1.1px 0; }
+.mobile-calendar-grid .mobile-calendar-head { font-size: 9px; }
+.mobile-today .mobile-track-row { margin-top: 4px; gap: 10px; }
+.mobile-today .mobile-track-art { width: 38px; height: 38px; border-radius: 10px; }
+.mobile-today .mobile-track-progress { margin-top: 8px; }
+.mobile-today .mobile-track-times { display: none; }
+.mobile-today .mobile-widget-link {
+  margin-top: 7px; min-height: 32px; padding: 6px 12px;
+}
+.mobile-today .mobile-focus-row { margin-top: 4px; gap: 10px; }
+.mobile-today .mobile-ring { width: 38px; height: 38px; }
+.mobile-today .mobile-focus-row strong { font-size: 19px; }
+.mobile-today-focus { font-size: 15px; margin-top: 0; }
+.mobile-today .mobile-widget-main {
+  margin-top: 3px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+/* Slightly tighter shared chrome gives the page area room. */
+.mobile-dots-row { padding: 8px 0 7px; }
+.mobile-dock { padding: 10px 16px; }
+
+/* 3. Photos viewer close: stacking + opaque disc + safe area.
+   The photo's entrance animation created a stacking context
+   that painted over the translucent X. */
+.mobile-viewer img { position: relative; z-index: 0; }
+.mobile-viewer-close {
+  z-index: 10;
+  top: calc(max(14px, env(safe-area-inset-top)) + 52px);
+  right: 14px;
+  width: 44px; height: 44px;
+  background: #1c1c1e;
+  border: 1px solid rgba(255,255,255,0.28);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+  display: grid; place-items: center;
+}
+.mobile-viewer-nav { position: relative; z-index: 10; }
+
+/* --- Iteration 13: fourth mobile sharpening ---
+   Context menus, App Library, icon appearance modes, lock
+   customization + Live Activities, share sheet, Settings via
+   Control Center, battery detail. Opaque materials where
+   WKWebView has no backdrop-filter. Mobile-scoped only. */
+
+/* Long-press context menu: dimmed home, app preview, action card */
+.mobile-context-backdrop {
+  position: fixed; inset: 0; z-index: 65;
+  background: rgba(10, 12, 16, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  animation: mobile-fade-in 0.25s ease both;
+}
+.mobile-context {
+  width: min(300px, 86vw);
+  animation: mobile-pop 0.34s var(--m-spring-soft) both;
+}
+.mobile-context-head {
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  margin-bottom: 16px; color: #fff; font-size: 16px;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+}
+.mobile-context-head .mobile-app-icon { width: 72px; height: 72px; border-radius: 17px; }
+.mobile-context-menu {
+  background: #2c2c30; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+}
+.mobile-context-menu button {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; min-height: 52px; padding: 13px 18px;
+  background: none; border: 0; color: #fff; font: inherit;
+  font-size: 16px; text-align: left; cursor: pointer;
+}
+.mobile-context-menu button + button { border-top: 0.5px solid rgba(255,255,255,0.14); }
+.mobile-context-menu button:active { background: rgba(255,255,255,0.14); }
+.mobile-context-menu .mobile-context-edit { color: #64d2ff; }
+
+/* App Library: third page, categorized glass groups */
+.mobile-library { overflow-y: auto; scrollbar-width: none; padding-bottom: 14px; }
+.mobile-library::-webkit-scrollbar { display: none; }
+.mobile-library-title {
+  font-size: 30px; font-weight: 700; letter-spacing: -0.02em;
+  margin: 4px 2px 12px; text-shadow: 0 1px 10px rgba(0,0,0,0.4);
+}
+.mobile-library-search {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  min-height: 42px; padding: 10px 14px; margin-bottom: 16px;
+  border: 0; border-radius: 13px; cursor: pointer;
+  background: rgba(28, 32, 38, 0.62); color: rgba(255,255,255,0.85);
+  font: inherit; font-size: 15px; text-align: left;
+}
+.mobile-library-group {
+  background: rgba(28, 32, 38, 0.52);
+  border: 1px solid var(--m-glass-border);
+  border-radius: var(--m-r-widget);
+  padding: 14px 16px 16px; margin-bottom: 14px;
+}
+.mobile-library-group h3 {
+  font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 12px;
+}
+.mobile-library-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px;
+}
+.mobile-library-app {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  background: none; border: 0; color: #fff; cursor: pointer;
+  font: inherit; font-size: 11px; font-weight: 500; min-height: 44px;
+  text-shadow: 0 1px 5px rgba(0,0,0,0.5);
+}
+.mobile-library-app .mobile-app-icon { width: 50px; height: 50px; border-radius: 12px; }
+.mobile-library-app:active .mobile-app-icon { transform: scale(0.9); }
+
+/* Icon appearance modes + large icons (persisted) */
+#mobile.mobile-icons-dark .mobile-app-icon { filter: brightness(0.72) saturate(0.82) contrast(1.06); }
+#mobile.mobile-icons-tinted .mobile-app-icon {
+  filter: grayscale(1) sepia(0.55) hue-rotate(168deg) saturate(1.5) brightness(0.94);
+}
+#mobile.mobile-icons-large .mobile-grid { grid-template-columns: repeat(4, 68px); }
+#mobile.mobile-icons-large .mobile-app-icon { width: 68px; height: 68px; border-radius: 16px; }
+#mobile.mobile-icons-large .mobile-app-name,
+#mobile.mobile-icons-large .mobile-library-app > span:last-child { display: none; }
+#mobile.mobile-icons-large .mobile-dock { grid-template-columns: repeat(4, 68px); padding: 9px 12px; }
+#mobile.mobile-icons-large .mobile-library-app .mobile-app-icon { width: 56px; height: 56px; }
+
+/* Edit Home Screen bar (jiggle): appearance + large + done */
+.mobile-edit-bar {
+  position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 54px);
+  left: 16px; right: 16px; z-index: 8;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+  background: rgba(28, 28, 32, 0.96); border-radius: 20px;
+  padding: 12px; box-shadow: 0 18px 44px rgba(0,0,0,0.5);
+  animation: mobile-pop 0.32s var(--m-spring-soft) both;
+}
+.mobile-segmented {
+  display: flex; flex: 1 1 100%; padding: 3px; border-radius: 11px;
+  background: rgba(255,255,255,0.16);
+}
+.mobile-segmented button {
+  flex: 1; min-height: 36px; border: 0; border-radius: 9px;
+  background: none; color: #fff; font: inherit; font-size: 14px;
+  font-weight: 600; cursor: pointer;
+}
+.mobile-segmented button.selected {
+  background: rgba(255,255,255,0.92); color: #1c1c1e;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.mobile-segmented.light { background: rgba(120,120,128,0.16); }
+.mobile-segmented.light button { color: #1c1c1e; }
+.mobile-segmented.light button.selected { background: #fff; }
+.mobile-edit-toggle, .mobile-edit-done {
+  min-height: 38px; padding: 8px 15px; border-radius: 999px; border: 0;
+  background: rgba(255,255,255,0.18); color: #fff;
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.mobile-edit-toggle.on { background: var(--m-blue); }
+.mobile-edit-done { margin-left: auto; background: rgba(255,255,255,0.92); color: #1c1c1e; font-weight: 700; }
+
+/* Lock screen: clock styles, customize panel, Live Activities */
+.mobile-lock-time.clock-light { font-weight: 300; }
+.mobile-lock-time.clock-gold { color: #f3d27a; }
+.mobile-lock-time.clock-teal { color: #7ee0d2; }
+.mobile-live-activity {
+  margin-top: 12px; width: 100%; display: flex; align-items: center; gap: 12px;
+  text-align: left; padding: 13px 16px; border-radius: var(--m-r-widget);
+  background: rgba(16, 18, 22, 0.92); color: #fff;
+  box-shadow: 0 12px 34px rgba(0,0,0,0.35);
+  animation: mobile-search-in 0.4s var(--m-spring) both;
+}
+.mobile-live-activity > div { flex: 1; min-width: 0; }
+.mobile-live-activity strong { font-size: 15px; }
+.mobile-live-activity p { font-size: 13.5px; color: rgba(255,255,255,0.75); }
+.mobile-live-icon {
+  width: 40px; height: 40px; flex: none; border-radius: 12px;
+  display: grid; place-items: center; color: #1c1c1e; background: #ffd60a;
+}
+.mobile-live-activity .mobile-track-progress { margin-top: 7px; }
+.mobile-lock-custom {
+  margin-top: 16px; width: 100%; text-align: left;
+  background: rgba(24, 26, 32, 0.97); border-radius: 24px;
+  padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  animation: mobile-pop 0.34s var(--m-spring-soft) both;
+}
+.mobile-lock-custom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 17px; margin-bottom: 6px;
+}
+.mobile-lock-custom-head button {
+  border: 0; background: none; color: #64d2ff; font: inherit;
+  font-weight: 700; min-height: 40px; padding: 6px 4px; cursor: pointer;
+}
+.mobile-custom-label {
+  font-size: 12px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.05em; color: rgba(255,255,255,0.65); margin: 12px 2px 8px;
+}
+.mobile-custom-row { display: flex; gap: 9px; }
+.mobile-wall-swatch, .mobile-clock-chip {
+  flex: 1; min-height: 46px; border-radius: 13px; cursor: pointer;
+  border: 2px solid transparent; color: #fff; font: inherit;
+  font-size: 13px; font-weight: 700; text-shadow: 0 1px 5px rgba(0,0,0,0.6);
+}
+.mobile-wall-swatch.wall-0 { background: linear-gradient(160deg, #2e7d94, #173f4d); }
+.mobile-wall-swatch.wall-1 { background: linear-gradient(160deg, #7a4a72, #232a52); }
+.mobile-wall-swatch.wall-2 { background: linear-gradient(160deg, #55555c, #1c1c1f); }
+.mobile-wall-swatch.wall-3 { background: linear-gradient(160deg, #0a4a66, #04141f); }
+.mobile-clock-chip { background: rgba(255,255,255,0.14); text-shadow: none; }
+.mobile-clock-chip.clock-light { font-weight: 300; }
+.mobile-clock-chip.clock-gold { color: #f3d27a; }
+.mobile-clock-chip.clock-teal { color: #7ee0d2; }
+.mobile-wall-swatch.selected, .mobile-clock-chip.selected { border-color: #fff; }
+.mobile-island-flash { color: #ffd60a; display: grid; place-items: center; }
+
+/* Control Center: battery/settings/lock actions + battery detail */
+.mobile-cc-actions {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
+}
+.mobile-cc-actions button {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 46px; padding: 10px 6px; border: 0; border-radius: 16px;
+  background: rgba(255,255,255,0.18); color: #fff;
+  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.mobile-cc-actions button:active { background: rgba(255,255,255,0.32); transform: scale(0.97); }
+.mobile-battery-detail {
+  margin-top: 12px; padding: 13px 15px; border-radius: 16px;
+  background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.92);
+  font-size: 13.5px; line-height: 1.5; text-align: left;
+  animation: mobile-search-in 0.35s var(--m-spring) both;
+}
+
+/* Share sheet */
+.mobile-share-backdrop {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(10, 12, 16, 0.55);
+  display: flex; align-items: flex-end;
+  animation: mobile-fade-in 0.25s ease both;
+}
+.mobile-share-sheet {
+  width: 100%; background: #f2f2f7; color: #1c1c1e;
+  border-radius: 26px 26px 0 0;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+  animation: mobile-share-in 0.42s var(--m-spring) both;
+}
+@keyframes mobile-share-in {
+  from { transform: translateY(56px); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+.mobile-share-grabber {
+  display: block; width: 38px; height: 5px; border-radius: 999px;
+  background: rgba(60,60,67,0.35); margin: 2px auto 14px;
+}
+.mobile-share-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; text-align: center; }
+.mobile-share-url {
+  font-size: 13.5px; color: #8a8a8e; text-align: center; margin-top: 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mobile-airdrop-row {
+  display: flex; justify-content: space-around; gap: 8px;
+  padding: 18px 4px 16px; border-bottom: 0.5px solid rgba(60,60,67,0.18);
+}
+.mobile-airdrop-item {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: 12px; color: #3a3a3c;
+}
+.mobile-airdrop-circle {
+  width: 54px; height: 54px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #e4e4ea; color: #3a3a3c;
+  font-size: 20px; font-weight: 600;
+}
+.mobile-share-actions { background: #fff; border-radius: 16px; overflow: hidden; margin-top: 14px; }
+.mobile-share-actions button, .mobile-share-actions a {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; min-height: 54px; padding: 14px 18px;
+  background: none; border: 0; color: #1c1c1e; font: inherit;
+  font-size: 16px; text-decoration: none; cursor: pointer; text-align: left;
+}
+.mobile-share-actions > * + * { border-top: 0.5px solid rgba(60,60,67,0.16); }
+.mobile-share-actions button:active, .mobile-share-actions a:active { background: #e9e9ee; }
+.mobile-share-cancel {
+  width: 100%; min-height: 54px; margin-top: 12px; border: 0;
+  border-radius: 16px; background: #fff; color: var(--m-blue);
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.mobile-share-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 46px; padding: 11px 18px; border: 0; border-radius: 13px;
+  background: rgba(0,122,255,0.12); color: var(--m-blue);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.mobile-links .mobile-share-button { width: 100%; }
+.mobile-share-button:active { background: rgba(0,122,255,0.22); transform: scale(0.98); }
+.mobile-viewer-share {
+  position: absolute; z-index: 10;
+  top: calc(max(14px, env(safe-area-inset-top)) + 52px); left: 14px;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #1c1c1e; color: #fff; border: 1px solid rgba(255,255,255,0.28);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+  display: grid; place-items: center; cursor: pointer;
+}
+
+/* Settings sheet */
+.mobile-settings-card {
+  background: #fff; border-radius: 16px; padding: 14px;
+  display: grid; gap: 6px;
+}
+.mobile-settings-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; min-height: 50px; padding: 10px 4px;
+  background: none; border: 0; color: #1c1c1e; font: inherit;
+  font-size: 16px; text-align: left; cursor: pointer;
+}
+.mobile-settings-row + .mobile-settings-row { border-top: 0.5px solid rgba(60,60,67,0.16); }
+.mobile-settings-value { color: #8a8a8e; font-size: 15px; }
+.mobile-switch {
+  width: 52px; height: 32px; flex: none; border-radius: 999px;
+  background: rgba(120,120,128,0.32); position: relative;
+  transition: background 0.22s ease;
+}
+.mobile-switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 28px; height: 28px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+  transition: transform 0.28s var(--m-spring-soft);
+}
+.mobile-switch.on { background: #34c759; }
+.mobile-switch.on::after { transform: translateX(20px); }
+
+/* --- Iteration 14: iPhone-verification fixes (22:44) ---
+   Opaque search/edit surfaces (WKWebView has no backdrop-filter),
+   real dark icons, contained flashlight, compact App Library,
+   deterministic transform paging, balanced Control Center.
+   Mobile-scoped; desktop untouched. */
+
+/* 1. Search: fully opaque surface, no fade ghosting, and the
+   dots/Search pill/dock behind it are hidden outright. */
+.mobile-search {
+  z-index: 45;
+  background: linear-gradient(180deg, #141a21 0%, #0c1015 100%);
+  animation: none;
+}
+.mobile-search-field { background: rgba(255,255,255,0.14); }
+#mobile.mobile-search-open .mobile-dots-row,
+#mobile.mobile-search-open .mobile-dock,
+#mobile.mobile-search-open .mobile-home-indicator { visibility: hidden; }
+
+/* 2. Edit Home Screen panel: solid, no bleed-through. */
+.mobile-edit-bar {
+  background: #1c1c20;
+  border: 1px solid rgba(255,255,255,0.14);
+}
+
+/* 3. Dark icons like iOS: near-black tiles, glyphs stay readable.
+   Glyph/web tiles get a dark tile with the light glyph intact;
+   raster artwork is darkened/desaturated inside the dark tile. */
+#mobile.mobile-icons-dark .mobile-app-icon {
+  filter: none;
+  background: #141416 !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.14);
+}
+#mobile.mobile-icons-dark .mobile-app-icon img {
+  filter: brightness(0.62) saturate(0.45) contrast(1.08);
+}
+#mobile.mobile-icons-dark .mobile-app-icon img.mobile-plain-img,
+#mobile.mobile-icons-dark .mobile-app-icon img.mobile-glyph-img { filter: none; }
+#mobile.mobile-icons-dark .mobile-dock { background: rgba(20,20,24,0.72); }
+
+/* 4. Lock customize: panel fits the screen, hint is quiet. */
+.mobile-lock-custom {
+  max-height: 46dvh; overflow-y: auto; scrollbar-width: none;
+  background: #181a20;
+}
+.mobile-lock-custom::-webkit-scrollbar { display: none; }
+.mobile-lock-hint {
+  margin-top: 14px; font-size: 12.5px; font-weight: 500;
+  color: rgba(255,255,255,0.72); text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+}
+
+/* 5. Flashlight: contained radial glow behind the lock UI,
+   clock/buttons stay fully legible. */
+.mobile-flashlight {
+  z-index: 1;
+  background: radial-gradient(circle at 12% 92%, rgba(255,246,200,0.34), rgba(255,246,200,0.10) 34%, transparent 58%);
+}
+.mobile-lockscreen { position: relative; z-index: 2; }
+
+/* 6. App Library: compact groups, clean scroll, no clipped card. */
+.mobile-library { padding-bottom: 18px; scroll-padding-bottom: 18px; }
+.mobile-library-title { font-size: 27px; margin: 2px 2px 10px; }
+.mobile-library-search { min-height: 40px; margin-bottom: 12px; background: rgba(20,24,30,0.78); }
+.mobile-library-group {
+  background: rgba(20,24,30,0.66);
+  padding: 11px 14px 13px; margin-bottom: 10px;
+}
+.mobile-library-group h3 { font-size: 14px; margin-bottom: 9px; }
+.mobile-library-grid { gap: 10px 6px; }
+.mobile-library-app .mobile-app-icon { width: 46px; height: 46px; border-radius: 11px; }
+#mobile.mobile-icons-large .mobile-library-app .mobile-app-icon { width: 52px; height: 52px; }
+
+/* 7. Paging: transform-driven, exactly one page per swipe.
+   Native horizontal scrolling (plus programmatic scrollTo) was
+   overshooting page 1 -> 3; direction lock lives in JS. */
+.mobile-pages {
+  overflow: hidden;
+  scroll-snap-type: none;
+  transition: transform 0.48s var(--m-spring), filter 0.42s ease, opacity 0.42s ease;
+  will-change: transform;
+}
+.mobile-page { scroll-snap-align: none; scroll-snap-stop: normal; }
+
+/* 10. Control Center: panel shrink-wraps its content and the
+   content fills it — no large empty lower half. */
+.mobile-cc-backdrop { align-items: flex-start; }
+.mobile-cc {
+  height: fit-content; align-self: flex-start;
+  max-height: calc(100dvh - 96px);
+  padding: 20px 18px 16px;
+}
+.mobile-cc-grid { gap: 18px 10px; padding: 8px 2px; align-content: center; }
+.mobile-cc-grid button span { width: 58px; height: 58px; }
+.mobile-cc-actions { margin-top: 16px; }
+.mobile-cc-actions button { min-height: 50px; }
+.mobile-cc-close { margin-top: 12px; }
+
+/* --- Iteration 14: paging regression fix + dark glyphs + flashlight ---
+   Root cause: the transform pager kept overflow:hidden on the flex
+   container, which clips pages 2-3 in local coordinates BEFORE the
+   transform applies — translateX(-100%) revealed the clipped empty
+   area (blank wallpaper, dot 2), and the moved box no longer sat
+   under the finger for the return swipe. Back to native scroll-snap
+   paging (which worked) with a JS one-page guard + dot sync. */
+.mobile-pages {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: auto;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  transition: transform 0.42s var(--m-spring), filter 0.42s ease, opacity 0.42s ease;
+  will-change: auto;
+}
+.mobile-page {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.mobile-page-today, .mobile-library { touch-action: pan-x pan-y; }
+.mobile-dots { display: flex; align-items: center; gap: 2px; }
+.mobile-dot {
+  width: 18px; height: 18px; padding: 0; border: 0; background: none;
+  cursor: pointer; display: grid; place-items: center;
+}
+.mobile-dot::after {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255,255,255,0.45);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.mobile-dot.active::after { background: #fff; transform: scale(1.15); }
+
+/* Dark icons: light glyphs on the near-black tiles, every app.
+   Yīnyáng carries an inline dark fg (#1c1c1e) for its cream tile —
+   in dark mode the tile is black, so the glyph must flip light.
+   Photos artwork is a flower on white; invert+hue-rotate gives the
+   iOS dark Photos look (flower on black, hues roughly preserved)
+   instead of a light inner tile in the dock. */
+#mobile.mobile-icons-dark .mobile-app-icon.web { color: #fff !important; }
+#mobile.mobile-icons-dark .mobile-glyph-tile { color: #fff; }
+#mobile.mobile-icons-dark .mobile-app-icon.app-photos img {
+  filter: invert(1) hue-rotate(180deg) brightness(0.94) saturate(1.05);
+}
+#mobile.mobile-icons-dark .mobile-app-icon.app-terminal img,
+#mobile.mobile-icons-dark .mobile-app-icon.app-about img {
+  filter: brightness(0.82) saturate(0.7) contrast(1.05);
+}
+
+/* Flashlight: small contained glow at the button, low opacity,
+   behind the lock UI — notification/hints keep full contrast. */
+.mobile-flashlight {
+  z-index: 0;
+  background: radial-gradient(circle 110px at 12% 92%,
+    rgba(255,246,200,0.20) 0%,
+    rgba(255,246,200,0.07) 55%,
+    transparent 72%);
+}
+
+/* --- Iteration 15: iPhone-verified fixes (22:58) ---
+   App Library + home page fit at rest (no sliver under
+   dots/Search/dock), flashlight without glow disc.
+   Mobile-scoped; desktop untouched. */
+
+/* Pages area must shrink, never run under dots/dock. */
+.mobile-pages { min-height: 0; }
+.mobile-page { min-height: 0; }
+
+/* 1. App Library: all four groups fit the initial view. */
+.mobile-library { padding-bottom: 6px; scroll-padding-bottom: 6px; }
+.mobile-library-title { font-size: 24px; margin: 0 2px 8px; }
+.mobile-library-search {
+  min-height: 36px; padding: 8px 12px; margin-bottom: 10px;
+  font-size: 14px;
+}
+.mobile-library-group { padding: 9px 12px 10px; margin-bottom: 8px; }
+.mobile-library-group h3 { font-size: 13px; margin-bottom: 7px; }
+.mobile-library-grid { gap: 8px 6px; }
+.mobile-library-app { gap: 4px; font-size: 10.5px; }
+.mobile-library-app .mobile-app-icon { width: 42px; height: 42px; border-radius: 10px; }
+#mobile.mobile-icons-large .mobile-library-app .mobile-app-icon { width: 46px; height: 46px; }
+
+/* 2. Home page 1: profile, grid and bottom widgets fully
+   above dots/Search/dock at rest. */
+.mobile-status { padding-bottom: 4px; }
+.mobile-widget { margin-bottom: 14px; }
+.mobile-page > .mobile-widget { padding: 13px 14px; }
+.mobile-widget-photo { width: 54px; height: 54px; border-radius: 14px; }
+.mobile-widget h1 { font-size: 23px; }
+.mobile-widget-meta { margin-top: 3px; }
+.mobile-grid { gap: 15px 0; }
+.mobile-home-widgets { margin-top: 15px; gap: 10px; }
+.mobile-home-widgets .mobile-widget { padding: 12px; }
+.mobile-home-widgets .mobile-widget-link { margin-top: 8px; min-height: 32px; }
+.mobile-dots-row { padding: 8px 0 8px; gap: 5px; }
+.mobile-dock { padding: 10px 14px; }
+.mobile-home-indicator { margin-top: 7px; }
+#mobile.mobile-icons-large .mobile-grid { grid-template-columns: repeat(4, 64px); }
+#mobile.mobile-icons-large .mobile-app-icon { width: 64px; height: 64px; }
+#mobile.mobile-icons-large .mobile-dock { grid-template-columns: repeat(4, 64px); padding: 8px 12px; }
+
+/* 3. Flashlight: no glow disc, wallpaper unchanged.
+   Active button turns white with a subtle halo; the camera
+   button stays visible; island carries the indicator. */
+.mobile-flashlight { display: none; }
+.mobile-lock-actions { position: relative; z-index: 3; }
+.mobile-lock-actions button.on {
+  background: #fff; color: #1c1c1e;
+  box-shadow: 0 0 0 5px rgba(255,246,200,0.16),
+    0 0 20px rgba(255,246,200,0.45);
+}
+
+/* --- Iteration 16: page-1 fit on shorter iPhone heights ---
+   Jakob's real iPhone clipped Focus/Now Playing while the device
+   browser (taller viewport) passed: Safari chrome + safe areas
+   shrink usable height to ~700-780px. Fix is structural, not a
+   one-off shrink: dvh-clamped sizes (full size returns at tall
+   heights, so the approved look is unchanged there), page 1 as a
+   flex column whose widget row absorbs any remaining shortfall,
+   and short-height breakpoints that drop secondary lines before
+   anything can clip mid-widget. Mobile-scoped; desktop untouched. */
+
+/* Height-responsive size tokens: caps = current approved sizes. */
+#mobile {
+  --m-icon: clamp(50px, 7.1dvh, 60px);
+  --m-grid-gap: clamp(10px, 1.8dvh, 15px);
+  --m-profile-pad: clamp(9px, 1.6dvh, 13px);
+  --m-widget-pad: clamp(9px, 1.5dvh, 12px);
+  --m-home-gap: clamp(8px, 1.8dvh, 15px);
+}
+#mobile.mobile-icons-large {
+  --m-icon: clamp(54px, 7.6dvh, 64px);
+}
+
+/* Chrome around the pages compacts with height too. */
+.mobile-status {
+  min-height: clamp(38px, 5.6dvh, 44px);
+  padding-bottom: clamp(2px, 0.6dvh, 4px);
+}
+.mobile-dots-row {
+  padding: clamp(5px, 1dvh, 8px) 0 clamp(5px, 1dvh, 8px);
+  gap: clamp(3px, 0.7dvh, 5px);
+}
+.mobile-search-pill {
+  min-height: clamp(26px, 3.6dvh, 30px);
+  padding-top: 4px; padding-bottom: 4px;
+}
+.mobile-dock {
+  padding: clamp(8px, 1.3dvh, 10px) 14px;
+  grid-template-columns: repeat(4, var(--m-icon));
+}
+.mobile-dock .mobile-app-icon { width: var(--m-icon); height: var(--m-icon); }
+.mobile-home-indicator { margin-top: clamp(4px, 0.9dvh, 7px); }
+
+/* Page 1: flex column; profile + grid fixed, widget row flexible. */
+.mobile-pages > .mobile-page:first-child {
+  display: flex; flex-direction: column; height: 100%;
+}
+.mobile-pages > .mobile-page:first-child > .mobile-widget,
+.mobile-pages > .mobile-page:first-child > .mobile-grid { flex: none; }
+.mobile-page > .mobile-widget {
+  padding: var(--m-profile-pad) 14px;
+  margin-bottom: clamp(8px, 1.7dvh, 14px);
+}
+.mobile-widget-photo {
+  width: clamp(44px, 6.4dvh, 54px);
+  height: clamp(44px, 6.4dvh, 54px);
+}
+.mobile-widget h1 { font-size: clamp(19px, 2.7dvh, 23px); }
+.mobile-page > .mobile-widget p { font-size: clamp(12.5px, 1.9dvh, 14px); line-height: 1.35; }
+.mobile-grid {
+  grid-template-columns: repeat(4, var(--m-icon));
+  gap: var(--m-grid-gap) 0;
+}
+.mobile-grid .mobile-app-icon { width: var(--m-icon); height: var(--m-icon); }
+#mobile.mobile-icons-large .mobile-grid { grid-template-columns: repeat(4, var(--m-icon)); }
+#mobile.mobile-icons-large .mobile-app-icon { width: var(--m-icon); height: var(--m-icon); }
+#mobile.mobile-icons-large .mobile-dock {
+  grid-template-columns: repeat(4, var(--m-icon));
+  padding: clamp(7px, 1.1dvh, 8px) 12px;
+}
+
+/* Widget row absorbs shortfall; Play/Start pinned to its bottom,
+   secondary lines shrink first, button never clips. */
+.mobile-home-widgets {
+  flex: 1 1 auto; min-height: 0; max-height: 172px;
+  margin-top: var(--m-home-gap);
+}
+.mobile-home-widgets .mobile-widget {
+  min-height: 0; overflow: hidden;
+  padding: var(--m-widget-pad);
+}
+.mobile-home-widgets .mobile-widget-date,
+.mobile-home-widgets .mobile-widget-main,
+.mobile-home-widgets .mobile-widget-sub,
+.mobile-home-widgets .mobile-track-progress,
+.mobile-home-widgets .mobile-focus-row {
+  flex-shrink: 1; min-height: 0; overflow: hidden;
+}
+.mobile-home-widgets .mobile-widget-main { font-size: clamp(15px, 2.2dvh, 17px) !important; }
+.mobile-home-widgets .mobile-track-progress {
+  margin-top: clamp(5px, 1.2dvh, 10px); margin-bottom: 8px;
+}
+.mobile-home-widgets .mobile-widget-sub { margin-bottom: 8px; }
+.mobile-home-widgets .mobile-widget-link {
+  flex: none; margin-top: auto;
+  min-height: clamp(28px, 4dvh, 32px);
+}
+
+/* Short heights: drop secondary lines before squeezing structure.
+   Safe-area padding also overlaps the status/home-indicator zones
+   like real iOS instead of stacking on top of them. */
+@media (max-width: 639px) and (max-height: 860px) {
+  #mobile {
+    padding-top: max(6px, calc(env(safe-area-inset-top) - 34px));
+    padding-bottom: max(6px, calc(env(safe-area-inset-bottom) - 16px));
+  }
+}
+@media (max-width: 639px) and (max-height: 760px) {
+  .mobile-page > .mobile-widget .mobile-widget-meta { display: none; }
+  .mobile-home-widgets .mobile-widget-sub { display: none; }
+}
+@media (max-width: 639px) and (max-height: 700px) {
+  .mobile-home-widgets .mobile-track-progress { display: none; }
+  .mobile-home-widgets .mobile-focus-row strong { font-size: 17px; }
+}
+.mobile-grid .mobile-app, .mobile-dock .mobile-app { min-width: 0; }

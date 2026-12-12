@@ -88,9 +88,9 @@ const Welcome = () => {
             )}
         </h1>
 
-        <div className="small-screen">
-            <p>This Portfolio is designed for larger screens. Please visit on a desktop or tablet for the best experience.</p>
-        </div>
+        <p className="mt-6 text-base sm:text-lg text-gray-100/90 font-georama text-center px-6">
+            Computer science student · Working student at dSPACE · Photographer
+        </p>
     </section>);
 }
  
