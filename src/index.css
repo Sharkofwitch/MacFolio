@@ -1818,3 +1818,101 @@ body {
 @media (max-width: 639px) {
   html, body { background-color: #173f4d; }
 }
+
+/* --- Iteration 8: iPhone-verified defect fixes (21:31 check) ---
+   WKWebView does not render backdrop-filter, so no surface may rely
+   on blur for legibility. Mobile-scoped; desktop untouched. */
+
+/* 1. Control Center: nearly opaque backdrop + single opaque panel.
+   Blur stays as enhancement only. No nested card outline; the
+   brightness pill is a column of the panel grid, label and Close
+   live inside the panel, nothing can overlap content behind. */
+.mobile-cc-backdrop {
+  background: rgba(9, 9, 15, 0.84);
+  backdrop-filter: blur(34px) saturate(1.5);
+  -webkit-backdrop-filter: blur(34px) saturate(1.5);
+}
+.mobile-cc {
+  display: flex; flex-direction: column;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 110px);
+  background: rgba(28, 28, 36, 0.94);
+  border: 1px solid rgba(255,255,255,0.14);
+  overflow: hidden;
+}
+.mobile-cc-main { flex: none; align-items: stretch; }
+.mobile-cc-grid {
+  background: transparent; border-radius: 0; padding: 6px 2px;
+  align-content: center;
+}
+.mobile-cc-grid button span { background: rgba(255,255,255,0.22); }
+.mobile-cc-grid button.on span { background: var(--m-blue); }
+.mobile-cc-brightness {
+  height: 100%; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.mobile-brightness-pill {
+  flex: 1 1 auto; min-height: 0; height: auto; width: 100%;
+  background: rgba(255,255,255,0.24);
+}
+.mobile-cc-brightness-label { color: rgba(255,255,255,0.9); text-align: center; }
+.mobile-cc-close {
+  flex: none; width: 100%; margin-top: 16px;
+  background: rgba(255,255,255,0.20); color: #fff;
+}
+
+/* Same opacity robustness for the other blur-dependent surfaces.
+   Widgets/dock sit on the wallpaper and stay glass, just denser. */
+#mobile { --m-glass: rgba(255,255,255,0.26); }
+.mobile-search { background: rgba(16, 16, 24, 0.80); }
+.mobile-lock-notification { background: rgba(28, 32, 38, 0.45); }
+.mobile-sheet-bar { background: rgba(242,242,247,0.94); }
+
+/* 2. Status bar right cluster. Root cause: .mobile-island-wrap is
+   absolutely positioned, so it leaves the grid flow and the CC
+   button fell into the middle (auto) column, hidden under the
+   island; its glyphs were also hardcoded white, invisible on the
+   light sheet. Pin time/glyphs to columns 1/3, inherit color
+   (white on home/lock, dark on sheets), cap island width so it
+   can never cover either cluster. */
+.mobile-status time { grid-column: 1; }
+.mobile-island-wrap { z-index: 1; }
+.mobile-cc-button {
+  grid-column: 3; justify-self: end;
+  position: relative; z-index: 2;
+  color: inherit;
+}
+.mobile-status-icons { color: inherit; }
+#mobile.mobile-sheet-open .mobile-cc-button { color: #1c1c1e; }
+.mobile-island.active { width: min(248px, calc(100vw - 168px)); }
+.mobile-island.expanded { width: min(300px, calc(100vw - 168px)); }
+
+/* 4. Sheet scrolling. Root cause: the body was a grid scroll
+   container; WKWebView mis-measures grid content height, so the
+   scroll range ended at the Facts heading with blank below.
+   Block layout scrolls reliably; spacing via sibling margins,
+   end spacer as a real block (Safari drops scroll-container
+   bottom padding when content overflows). */
+.mobile-sheet-bar { flex: none; }
+.mobile-sheet-body {
+  display: block;
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 16px;
+}
+.mobile-sheet-body > * + * { margin-top: 16px; }
+.mobile-sheet-body > .mobile-section-header { margin: 28px 16px 8px; }
+.mobile-sheet-body > .mobile-section-header + * { margin-top: 0; }
+.mobile-sheet-body::after {
+  content: ""; display: block;
+  height: calc(64px + env(safe-area-inset-bottom));
+}
+.mobile-facts { display: block; }
+.mobile-portrait { display: block; }
+
+/* 5. Today page: last widget fully reachable (bottom padding on
+   the inner grid, not just the scroll container) and slightly
+   shorter wide widgets so the initial view shows no sliver. */
+.mobile-page-today { padding-bottom: 24px; }
+.mobile-today { gap: 12px; padding-bottom: 24px; }
+.mobile-today .wide { min-height: 104px; }

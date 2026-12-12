@@ -22,8 +22,8 @@ const DOCK_APPS = [
 const DOCK_WEB = webApps.find((app) => app.id === "szark");
 const GRID_WEB = webApps.filter((app) => app.id !== "szark");
 const GRID_LINKS = [
-  { id: "github", name: "GitHub", href: "https://github.com/Sharkofwitch", icon: "/icons/github.svg", bg: "#ffffff", plain: true },
-  { id: "linkedin", name: "LinkedIn", href: "https://www.linkedin.com/in/szark", icon: "/icons/linkedin.svg", bg: "#ffffff", plain: true },
+  { id: "github", name: "GitHub", href: "https://github.com/Sharkofwitch", icon: "/icons/github.svg", bg: "#24292f", plain: true },
+  { id: "linkedin", name: "LinkedIn", href: "https://www.linkedin.com/in/szark", icon: "/icons/linkedin.svg", bg: "#0a66c2", plain: true },
 ];
 const WEB_TILE = {
   szark: "linear-gradient(160deg, #2e7d94, #173f4d)",
