@@ -2663,3 +2663,65 @@ body {
 .mobile-cc-actions { margin-top: 16px; }
 .mobile-cc-actions button { min-height: 50px; }
 .mobile-cc-close { margin-top: 12px; }
+
+/* --- Iteration 14: paging regression fix + dark glyphs + flashlight ---
+   Root cause: the transform pager kept overflow:hidden on the flex
+   container, which clips pages 2-3 in local coordinates BEFORE the
+   transform applies — translateX(-100%) revealed the clipped empty
+   area (blank wallpaper, dot 2), and the moved box no longer sat
+   under the finger for the return swipe. Back to native scroll-snap
+   paging (which worked) with a JS one-page guard + dot sync. */
+.mobile-pages {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: auto;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  transition: transform 0.42s var(--m-spring), filter 0.42s ease, opacity 0.42s ease;
+  will-change: auto;
+}
+.mobile-page {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.mobile-page-today, .mobile-library { touch-action: pan-x pan-y; }
+.mobile-dots { display: flex; align-items: center; gap: 2px; }
+.mobile-dot {
+  width: 18px; height: 18px; padding: 0; border: 0; background: none;
+  cursor: pointer; display: grid; place-items: center;
+}
+.mobile-dot::after {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255,255,255,0.45);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.mobile-dot.active::after { background: #fff; transform: scale(1.15); }
+
+/* Dark icons: light glyphs on the near-black tiles, every app.
+   Yīnyáng carries an inline dark fg (#1c1c1e) for its cream tile —
+   in dark mode the tile is black, so the glyph must flip light.
+   Photos artwork is a flower on white; invert+hue-rotate gives the
+   iOS dark Photos look (flower on black, hues roughly preserved)
+   instead of a light inner tile in the dock. */
+#mobile.mobile-icons-dark .mobile-app-icon.web { color: #fff !important; }
+#mobile.mobile-icons-dark .mobile-glyph-tile { color: #fff; }
+#mobile.mobile-icons-dark .mobile-app-icon.app-photos img {
+  filter: invert(1) hue-rotate(180deg) brightness(0.94) saturate(1.05);
+}
+#mobile.mobile-icons-dark .mobile-app-icon.app-terminal img,
+#mobile.mobile-icons-dark .mobile-app-icon.app-about img {
+  filter: brightness(0.82) saturate(0.7) contrast(1.05);
+}
+
+/* Flashlight: small contained glow at the button, low opacity,
+   behind the lock UI — notification/hints keep full contrast. */
+.mobile-flashlight {
+  z-index: 0;
+  background: radial-gradient(circle 110px at 12% 92%,
+    rgba(255,246,200,0.20) 0%,
+    rgba(255,246,200,0.07) 55%,
+    transparent 72%);
+}

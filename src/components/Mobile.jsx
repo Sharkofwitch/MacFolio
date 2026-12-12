@@ -319,13 +319,13 @@ const Mobile = () => {
 
   const renderIcon = (app) => (
     app.href && app.glyph ? (
-      <AppIcon app={{ ...app, bg: WEB_TILE[app.id] ?? app.bg }} className="mobile-app-icon web" />
+      <AppIcon app={{ ...app, bg: WEB_TILE[app.id] ?? app.bg }} className={`mobile-app-icon web app-${app.id}`} />
     ) : app.glyphIcon ? (
-      <span className="mobile-app-icon mobile-glyph-tile" style={{ background: app.bg }}>
+      <span className={`mobile-app-icon mobile-glyph-tile app-${app.id}`} style={{ background: app.bg }}>
         <Glyph name={app.glyphIcon} size={30} />
       </span>
     ) : (
-      <span className="mobile-app-icon" style={{ backgroundColor: app.bg }}>
+      <span className={`mobile-app-icon app-${app.id}`} style={{ backgroundColor: app.bg }}>
         <img src={app.icon} alt="" loading="eager" decoding="async" className={app.full ? "mobile-full-img" : app.plain ? "mobile-plain-img" : app.href ? "mobile-glyph-img" : ""} />
       </span>
     )
@@ -437,12 +437,36 @@ const Mobile = () => {
     ? `${String(Math.floor(timerLeft / 60)).padStart(2, "0")}:${String(timerLeft % 60).padStart(2, "0")}`
     : null;
 
-  const goPage = (index) => {
-    setPage(Math.max(0, Math.min(2, index)));
+  // Paging is native scroll-snap (the transform pager clipped
+  // pages 2-3 via overflow:hidden before translating). One
+  // swipe = one page: the touch guard scrolls to exactly the
+  // neighbouring page; onScroll keeps the dots truthful.
+  const pageRef = useRef(0);
+  const goPage = (index, behavior = "smooth") => {
+    const target = Math.max(0, Math.min(2, index));
+    pageRef.current = target;
+    setPage(target);
+    const el = pagesRef.current;
+    if (el) el.scrollTo({ left: target * el.clientWidth, behavior });
   };
+  const onPagesScroll = (e) => {
+    const el = e.currentTarget;
+    if (!el.clientWidth) return;
+    const index = Math.max(0, Math.min(2, Math.round(el.scrollLeft / el.clientWidth)));
+    if (index !== pageRef.current) {
+      pageRef.current = index;
+      setPage(index);
+    }
+  };
+  // Pages unmount while locked; restore scroll position on unlock.
+  useEffect(() => {
+    if (locked) return;
+    const el = pagesRef.current;
+    if (el) el.scrollTo({ left: pageRef.current * el.clientWidth, behavior: "auto" });
+  }, [locked]);
   const pageTouch = {
     onTouchStart: (e) => {
-      pageTouchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      pageTouchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, page: pageRef.current };
     },
     onTouchEnd: (e) => {
       const start = pageTouchRef.current;
@@ -453,7 +477,7 @@ const Mobile = () => {
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
         pageSwipedRef.current = true;
         setTimeout(() => { pageSwipedRef.current = false; }, 350);
-        goPage(page + (dx < 0 ? 1 : -1));
+        goPage(start.page + (dx < 0 ? 1 : -1));
       }
     },
     onTouchCancel: () => { pageTouchRef.current = null; },
@@ -671,7 +695,7 @@ const Mobile = () => {
             className="mobile-pages"
             ref={pagesRef}
             {...pageTouch}
-            style={{ transform: `translateX(${-page * 100}%)${open && !sheetClosing ? " scale(0.96)" : ""}` }}
+            onScroll={onPagesScroll}
           >
             <div
               className="mobile-page"
@@ -822,9 +846,16 @@ const Mobile = () => {
           </div>
 
           <div className="mobile-dots-row" {...pageTouch}>
-            <div className="mobile-dots" aria-hidden="true">
+            <div className="mobile-dots">
               {[0, 1, 2].map((i) => (
-                <span key={i} className={page === i ? "active" : ""} />
+                <button
+                  key={i}
+                  type="button"
+                  className={`mobile-dot ${page === i ? "active" : ""}`}
+                  aria-label={`Go to page ${i + 1}`}
+                  aria-current={page === i}
+                  onClick={() => { if (!pageSwipedRef.current) goPage(i); }}
+                />
               ))}
             </div>
             <button type="button" className="mobile-search-pill" onClick={() => setSearchOpen(true)}>
