@@ -8,7 +8,7 @@ import AppIcon from "./AppIcon";
 // jiggle mode. Every app exists exactly once across dock + grid;
 // websites are apps. Same content source as the desktop.
 const APPS = [
-  { id: "about", name: "About", icon: "/images/contact.png", bg: "#f2f2f7" },
+  { id: "about", name: "About", icon: "/images/jakob-3.jpg", bg: "#f2f2f7", full: true },
   { id: "writing", name: "Writing", icon: "/images/safari.png", bg: "#ffffff" },
   { id: "terminal", name: "Terminal", icon: "/images/terminal.png", bg: "#111827" },
   { id: "resume", name: "Resume", icon: "/images/pdf.png", bg: "#ffffff" },
@@ -25,13 +25,18 @@ const GRID_LINKS = [
   { id: "github", name: "GitHub", href: "https://github.com/Sharkofwitch", icon: "/icons/github.svg", bg: "#24292f" },
   { id: "linkedin", name: "LinkedIn", href: "https://www.linkedin.com/in/szark", icon: "/icons/linkedin.svg", bg: "#0a66c2" },
 ];
+const WEB_TILE = {
+  szark: "linear-gradient(160deg, #2e7d94, #173f4d)",
+  yinyang: "linear-gradient(160deg, #f7f2e7, #ddd2bd)",
+  zettel: "linear-gradient(160deg, #48484e, #1c1c1f)",
+};
 const ALL_APPS = [...APPS, ...GRID_WEB, ...GRID_LINKS, ...DOCK_APPS, DOCK_WEB];
 const TRACK = { title: "Let It Happen", artist: "Tame Impala" };
 
 const StatusGlyphs = ({ airplane }) => (
   <span className="mobile-status-icons" aria-hidden="true">
     {airplane ? (
-      <span className="mobile-plane">✈</span>
+      <Glyph name="plane" size={15} />
     ) : (
       <>
         <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor">
@@ -51,6 +56,33 @@ const StatusGlyphs = ({ airplane }) => (
       <path d="M23.5 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity="0.4" />
     </svg>
   </span>
+);
+
+const GLYPH_PATHS = {
+  flashlight: "M9 2h6v3l-1.5 2v13a1.5 1.5 0 0 1-3 0V7L9 5V2Z M9.5 12h5",
+  camera: "M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z M12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z",
+  plane: "M21 15.5v-2l-8.5-5V3.2a1.7 1.7 0 0 0-3.4 0v5.3L.6 13.5v2l8.5-2.6v5l-2.3 1.6v1.6l4-1.1 4 1.1v-1.6l-2.3-1.6v-5l8.5 2.6Z",
+  wifi: "M2.5 9a15 15 0 0 1 19 0 M5.5 12.5a10.5 10.5 0 0 1 13 0 M8.6 16a6 6 0 0 1 6.8 0 M12 19.4h.01",
+  moon: "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z",
+  search: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z M15.5 15.5 20 20",
+  bolt: "M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z",
+  timer: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z M12 9v4l2.5 2.5 M9.5 2.5h5",
+  faceid: "M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M9 10h.01 M15 10h.01 M12 9v4h-1.5 M9.5 16.5a4 4 0 0 0 5 0",
+  chevron: "M14.5 5.5 8 12l6.5 6.5",
+  note: "M9 18V6l10-2v11.5 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M19 15.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+};
+const Glyph = ({ name, size = 20 }) => (
+  <svg className="mobile-glyph" width={size} height={size} viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={GLYPH_PATHS[name]} />
+  </svg>
+);
+const PlayPause = ({ playing }) => (
+  <svg className="mobile-glyph" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    {playing
+      ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+      : <path d="M8 5.5v13l11-6.5z" />}
+  </svg>
 );
 
 const EqBars = ({ playing }) => (
@@ -191,10 +223,10 @@ const Mobile = () => {
           onContextMenu={(e) => { e.preventDefault(); setJiggle(true); }}
         >
           {app.href && app.glyph ? (
-            <AppIcon app={app} className="mobile-app-icon web" />
+            <AppIcon app={{ ...app, bg: WEB_TILE[app.id] ?? app.bg }} className="mobile-app-icon web" />
           ) : (
             <span className="mobile-app-icon" style={{ backgroundColor: app.bg }}>
-              <img src={app.icon} alt="" className={app.href ? "mobile-glyph-img" : ""} />
+              <img src={app.icon} alt="" className={app.full ? "mobile-full-img" : app.href ? "mobile-glyph-img" : ""} />
             </span>
           )}
           {inDock ? null : <span className="mobile-app-name">{app.name}</span>}
@@ -255,10 +287,10 @@ const Mobile = () => {
         >
           {island ? (
             <span className="mobile-island-content">
-              {island.kind === "faceid" ? <span className="mobile-island-face">◉</span> : null}
-              {island.kind === "charging" ? <span className="mobile-island-bolt">⚡</span> : null}
+              {island.kind === "faceid" ? <span className="mobile-island-face"><Glyph name="faceid" size={19} /></span> : null}
+              {island.kind === "charging" ? <span className="mobile-island-bolt"><Glyph name="bolt" size={17} /></span> : null}
               {island.kind === "nowplaying" ? <EqBars playing={playing} /> : null}
-              {island.kind === "timer" || island.kind === "timer-done" ? <span>◷</span> : null}
+              {island.kind === "timer" || island.kind === "timer-done" ? <span className="mobile-island-timer"><Glyph name="timer" size={18} /></span> : null}
               <span className="mobile-island-text">
                 <strong>{island.kind === "timer" ? timerLabel : island.title}</strong>
                 {(islandExpanded || island.kind === "notification") && island.detail ? (
@@ -269,7 +301,7 @@ const Mobile = () => {
                 ) : null}
               </span>
               {island.kind === "nowplaying" && !islandExpanded ? (
-                <span className="mobile-island-art" aria-hidden="true">♪</span>
+                <span className="mobile-island-art" aria-hidden="true"><Glyph name="note" size={14} /></span>
               ) : null}
             </span>
           ) : null}
@@ -309,14 +341,14 @@ const Mobile = () => {
               className={flashlight ? "on" : ""}
               onClick={() => setFlashlight((f) => !f)}
             >
-              🔦
+              <Glyph name="flashlight" size={22} />
             </button>
             <button
               type="button"
               aria-label="Open camera (Photos)"
               onClick={() => { unlock(); setTimeout(() => setOpen("photos"), 850); }}
             >
-              📷
+              <Glyph name="camera" size={22} />
             </button>
           </div>
           <button type="button" className="mobile-unlock" onClick={unlock}>
@@ -357,12 +389,12 @@ const Mobile = () => {
               ) : null}
             </div>
 
-            <div className="mobile-page">
+            <div className="mobile-page mobile-page-today">
               <div className="mobile-today">
                 <div className="mobile-widget small">
                   <p className="mobile-widget-date">{now.format("dddd")}</p>
                   <p className="mobile-today-day">{now.format("D")}</p>
-                  <p>{now.format("MMMM YYYY")}</p>
+                  <p className="mobile-today-month">{now.format("MMMM YYYY")}</p>
                 </div>
                 <button
                   type="button"
@@ -375,7 +407,7 @@ const Mobile = () => {
                 </button>
                 <div className="mobile-widget wide">
                   <p className="mobile-widget-date">Now Playing</p>
-                  <p><strong>{TRACK.title}</strong> — {TRACK.artist}</p>
+                  <p className="mobile-widget-main"><strong>{TRACK.title}</strong> — {TRACK.artist}</p>
                   <button
                     type="button"
                     className="mobile-widget-link"
@@ -384,7 +416,7 @@ const Mobile = () => {
                       showIsland({ kind: "nowplaying", title: TRACK.title, detail: TRACK.artist }, 0);
                     }}
                   >
-                    {playing ? "❚❚ Pause" : "▶ Play"} <EqBars playing={playing} />
+                    <PlayPause playing={playing} /> {playing ? "Pause" : "Play"} <EqBars playing={playing} />
                   </button>
                 </div>
                 <div className="mobile-widget wide">
@@ -408,7 +440,7 @@ const Mobile = () => {
                 </div>
                 <div className="mobile-widget wide">
                   <p className="mobile-widget-date">Latest project</p>
-                  <p><strong>{projects[1].name}</strong> — {projects[1].tagline}</p>
+                  <p className="mobile-widget-main"><strong>{projects[1].name}</strong> — {projects[1].tagline}</p>
                   <button
                     type="button"
                     className="mobile-widget-link"
@@ -428,7 +460,7 @@ const Mobile = () => {
               ))}
             </div>
             <button type="button" className="mobile-search-pill" onClick={() => setSearchOpen(true)}>
-              ⌕ Search
+              <Glyph name="search" size={13} /> Search
             </button>
           </div>
 
@@ -445,16 +477,16 @@ const Mobile = () => {
           <div className="mobile-cc" role="dialog" aria-label="Control Center" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-cc-grid">
               <button type="button" className={airplane ? "on" : ""} onClick={() => setAirplane((a) => !a)}>
-                <span>✈</span>Airplane
+                <span><Glyph name="plane" size={22} /></span>Airplane
               </button>
               <button type="button" className={!airplane ? "on" : ""} onClick={() => setAirplane(false)}>
-                <span>≋</span>Wi-Fi
+                <span><Glyph name="wifi" size={22} /></span>Wi-Fi
               </button>
               <button type="button" className={darkWall ? "on" : ""} onClick={() => setDarkWall((d) => !d)}>
-                <span>◐</span>Dark
+                <span><Glyph name="moon" size={21} /></span>Dark
               </button>
               <button type="button" className={flashlight ? "on" : ""} onClick={() => setFlashlight((f) => !f)}>
-                <span>🔦</span>Light
+                <span><Glyph name="flashlight" size={21} /></span>Light
               </button>
             </div>
             <label className="mobile-cc-slider">
@@ -479,7 +511,7 @@ const Mobile = () => {
       {searchOpen ? (
         <div className="mobile-search" role="dialog" aria-label="Search apps">
           <div className="mobile-search-field">
-            <span aria-hidden="true">⌕</span>
+            <Glyph name="search" size={16} />
             <input
               autoFocus
               type="text"
@@ -522,7 +554,7 @@ const Mobile = () => {
               type="button"
               onClick={() => (project ? setProject(null) : closeSheet())}
             >
-              ‹ {project ? "Projects" : "Home"}
+              <Glyph name="chevron" size={20} />{project ? "Projects" : "Home"}
             </button>
             <strong>{sheetTitle}</strong>
             <span />

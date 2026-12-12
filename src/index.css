@@ -1263,3 +1263,226 @@ body {
   translate: none !important;
 }
 .window-maximized { translate: none !important; }
+
+/* --- Iteration 5: mobile design system (iOS consistency) ---
+   One material, one radius scale, one type scale, SF system font.
+   All selectors are mobile-scoped; desktop is untouched. */
+#mobile {
+  --m-glass: rgba(255,255,255,0.20);
+  --m-glass-border: rgba(255,255,255,0.28);
+  --m-blur: blur(24px) saturate(1.6);
+  --m-r-widget: 24px;
+  --m-r-icon: 13.5px;
+  --m-blue: #007aff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  height: 100dvh;
+  padding: max(8px, env(safe-area-inset-top)) 20px max(10px, env(safe-area-inset-bottom));
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#mobile button { font-family: inherit; }
+.mobile-glyph { flex: none; display: block; }
+
+/* Status bar: iOS proportions, island truly centered */
+.mobile-status {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  min-height: 44px; padding: 0 4px 6px; font-size: 15px; font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.mobile-status time { justify-self: start; padding-left: 14px; font-variant-numeric: tabular-nums; }
+.mobile-cc-button { justify-self: end; padding: 6px 2px 6px 14px; min-height: 44px; display: grid; place-items: center; }
+.mobile-island { width: 118px; height: 33px; border-radius: 999px; padding: 0 14px; }
+.mobile-island.active { width: min(300px, 64vw); height: 40px; }
+.mobile-island.expanded { height: 76px; border-radius: 30px; }
+.mobile-island-face, .mobile-island-bolt { color: #30d158; display: grid; place-items: center; }
+.mobile-island-timer { color: #ffd60a; display: grid; place-items: center; }
+.mobile-island-art { width: 26px; height: 26px; border-radius: 7px; color: #fff; }
+.mobile-eq span { background: #30d158; }
+
+/* Pages: paging snaps, Today scrolls vertically instead of clipping */
+.mobile-pages { margin: 0 -20px; overscroll-behavior: contain; scroll-behavior: smooth; }
+.mobile-page { padding: 4px 20px 0; overflow: hidden; }
+.mobile-page-today { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 8px; }
+.mobile-page-today::-webkit-scrollbar { display: none; }
+
+/* Widgets: one family — same material, radius, padding, type */
+.mobile-widget {
+  background: var(--m-glass); backdrop-filter: var(--m-blur);
+  border: 1px solid var(--m-glass-border); border-radius: var(--m-r-widget);
+  padding: 16px; margin: 0 0 24px; color: #fff; text-align: left;
+}
+.mobile-widget-date {
+  font-size: 12px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.05em; color: rgba(255,255,255,0.78);
+}
+.mobile-widget h1 { font-size: 25px; font-weight: 700; letter-spacing: -0.01em; margin: 3px 0 2px; }
+.mobile-widget p { font-size: 14px; line-height: 1.4; }
+.mobile-widget-meta { color: rgba(255,255,255,0.78); font-size: 13px !important; margin-top: 5px; }
+.mobile-widget-photo { width: 62px; height: 62px; border-radius: 16px; }
+.mobile-widget-main { font-size: 16px !important; margin-top: 5px; line-height: 1.35; }
+.mobile-widget-link {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 10px;
+  min-height: 36px; padding: 7px 14px; border-radius: 999px;
+  background: rgba(255,255,255,0.24); color: #fff;
+  font-size: 14px; font-weight: 600;
+}
+.mobile-widget-link:active { background: rgba(255,255,255,0.38); }
+
+/* Today grid: fixed rhythm, equal small widgets, no overflow */
+.mobile-today { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 2px; }
+.mobile-today .mobile-widget { margin: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.mobile-today .small { aspect-ratio: 1; justify-content: flex-start; }
+.mobile-today .wide { grid-column: span 2; min-height: 118px; justify-content: center; }
+.mobile-today-day { font-size: 46px; font-weight: 300; line-height: 1.05; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.mobile-today-month { color: rgba(255,255,255,0.85); font-size: 14px; }
+.mobile-today-focus { font-size: 16px; font-weight: 600; line-height: 1.4; margin-top: 5px; }
+.mobile-photo-widget { padding: 0 !important; overflow: hidden; position: relative; width: 100%; }
+.mobile-photo-widget img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.mobile-photo-widget span {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 14px 12px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.55));
+  font-size: 13px; font-weight: 600; text-shadow: none;
+}
+
+/* Home grid + dock: one icon size, one squircle, 11px labels */
+.mobile-grid { grid-template-columns: repeat(4, 60px); justify-content: space-between; gap: 22px 0; padding: 0; }
+.mobile-app { gap: 5px; min-width: 60px; min-height: 44px; }
+.mobile-app-icon {
+  width: 60px; height: 60px; border-radius: var(--m-r-icon);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.22), inset 0 0 0 0.5px rgba(0,0,0,0.08);
+}
+.mobile-app-icon img { width: 100%; height: 100%; object-fit: cover; }
+.mobile-app-icon img.mobile-glyph-img { width: 52% !important; height: 52% !important; object-fit: contain; }
+.mobile-app-icon.web { font-size: 27px; font-weight: 700; letter-spacing: -0.01em; }
+.mobile-app-name { font-size: 11px; font-weight: 500; letter-spacing: 0.01em; text-shadow: 0 1px 5px rgba(0,0,0,0.5); }
+.mobile-dock {
+  margin: 0; padding: 12px 16px; border-radius: 32px;
+  background: var(--m-glass); backdrop-filter: var(--m-blur);
+  border: 1px solid var(--m-glass-border);
+  grid-template-columns: repeat(4, 60px); justify-content: space-between;
+}
+.mobile-dock .mobile-app-icon { width: 60px; height: 60px; }
+
+/* Page dots + search pill, iOS arrangement */
+.mobile-dots-row { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 0 12px; }
+.mobile-dots { padding: 0; }
+.mobile-search-pill {
+  position: static; transform: none; display: inline-flex; align-items: center; gap: 5px;
+  background: var(--m-glass); backdrop-filter: var(--m-blur);
+  border: 1px solid var(--m-glass-border);
+  font-size: 12px; font-weight: 600; padding: 6px 13px; min-height: 30px;
+}
+.mobile-home-indicator { margin-top: 9px; }
+
+/* Jiggle: iOS minus badge + Done pill */
+.mobile-jiggle-minus {
+  top: -6px; left: calc(50% - 37px); width: 23px; height: 23px;
+  background: rgba(242,242,247,0.97); color: #1c1c1e; font-size: 17px; font-weight: 600;
+}
+.mobile-jiggle-done { top: 2px; right: 20px; z-index: 5; padding: 7px 17px; font-size: 14px; }
+
+/* Lock screen */
+.mobile-lockscreen { padding-top: 6vh; }
+.mobile-lock-date { font-size: 18px; font-weight: 600; }
+.mobile-lock-time { font-size: 88px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mobile-lock-notification {
+  background: var(--m-glass); backdrop-filter: var(--m-blur);
+  border: 1px solid var(--m-glass-border); border-radius: var(--m-r-widget); padding: 14px 16px;
+}
+.mobile-lock-notification img { border-radius: var(--m-r-icon); }
+.mobile-lock-actions { padding: 0 30px 16px; }
+.mobile-lock-actions button {
+  width: 52px; height: 52px; display: grid; place-items: center; color: #fff;
+  background: rgba(0,0,0,0.32); backdrop-filter: var(--m-blur);
+}
+.mobile-lock-actions button.on { background: #fff; color: #1c1c1e; }
+.mobile-unlock { font-size: 14px; padding: 10px 20px 4px; min-height: 44px; }
+
+/* Control Center: iOS circles on one glass panel */
+.mobile-cc-backdrop { background: rgba(16,16,22,0.30); backdrop-filter: blur(28px) saturate(1.5); }
+.mobile-cc {
+  border-radius: 34px; padding: 22px 20px 18px;
+  background: rgba(40,40,48,0.62); backdrop-filter: var(--m-blur);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.mobile-cc-grid { gap: 14px 8px; }
+.mobile-cc-grid button { background: none; border-radius: 0; padding: 0; font-size: 11px; gap: 7px; min-height: 44px; }
+.mobile-cc-grid button span {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(255,255,255,0.20); color: #fff;
+  transition: background 0.18s ease;
+}
+.mobile-cc-grid button.on span { background: var(--m-blue); }
+.mobile-cc-slider {
+  margin-top: 20px; padding: 13px 16px; border-radius: 22px;
+  background: rgba(255,255,255,0.14); font-size: 13px;
+}
+.mobile-cc-slider input { accent-color: #fff; height: 30px; }
+.mobile-cc-close { margin-top: 14px; padding: 12px; border-radius: 18px; background: rgba(255,255,255,0.16); min-height: 46px; }
+
+/* Spotlight search */
+.mobile-search { background: rgba(20,20,28,0.42); backdrop-filter: blur(30px) saturate(1.5); padding-left: 20px; padding-right: 20px; }
+.mobile-search-field { border-radius: 12px; padding: 10px 13px; background: rgba(255,255,255,0.20); min-height: 44px; }
+.mobile-search-field input { font-family: inherit; }
+.mobile-search-field button { min-height: 32px; padding: 4px 2px 4px 10px; }
+
+/* Sheets: one iOS pattern for every app */
+.mobile-sheet { background: #f2f2f7; color: #1c1c1e; }
+.mobile-sheet-bar {
+  grid-template-columns: 1fr auto 1fr; min-height: 52px;
+  padding: max(10px, env(safe-area-inset-top)) 12px 8px;
+  background: rgba(242,242,247,0.86); backdrop-filter: blur(20px) saturate(1.6);
+  border-bottom: 0.5px solid rgba(60,60,67,0.18);
+}
+.mobile-sheet-bar button {
+  display: inline-flex; align-items: center; gap: 1px; justify-self: start;
+  color: var(--m-blue); font-size: 17px; min-height: 44px; padding: 0 8px 0 2px;
+}
+.mobile-sheet-bar strong { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.mobile-sheet-body {
+  padding: 16px 16px max(34px, env(safe-area-inset-bottom));
+  gap: 16px; font-size: 16px; line-height: 1.5;
+  overscroll-behavior: contain; -webkit-user-select: text; user-select: text;
+}
+.mobile-portrait { width: 88px; height: 88px; border-radius: 22px; }
+.mobile-lead { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+.mobile-meta { font-family: inherit; font-size: 13px; color: #8a8a8e; }
+
+/* Grouped inset lists (iOS Settings style) */
+.mobile-list { gap: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+.mobile-list li { position: relative; }
+.mobile-list li + li::before {
+  content: ""; position: absolute; top: 0; left: 72px; right: 0;
+  border-top: 0.5px solid rgba(60,60,67,0.16);
+}
+.mobile-list button, .mobile-list a {
+  border-radius: 0; padding: 11px 16px; gap: 13px; min-height: 56px; background: #fff;
+}
+.mobile-list button:active, .mobile-list a:active { background: #e9e9ee; }
+.mobile-list img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
+.mobile-list strong { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.mobile-list small { font-size: 13.5px; color: #6e6e73; }
+.mobile-list .mobile-meta { font-size: 12.5px; }
+.mobile-facts { border-radius: 16px; }
+.mobile-facts div { padding: 11px 16px; border-bottom: 0.5px solid rgba(60,60,67,0.14); }
+.mobile-facts dt { font-size: 12px; color: #8a8a8e; letter-spacing: 0.04em; }
+.mobile-facts dd { font-size: 15px; }
+.mobile-gallery { gap: 6px; }
+.mobile-gallery img { border-radius: 12px; }
+.mobile-shot { border-radius: 16px; }
+.mobile-links { gap: 10px; }
+.mobile-links a {
+  background: var(--m-blue); border-radius: 13px; padding: 14px;
+  font-size: 16px; font-weight: 600; min-height: 50px;
+  display: grid; place-items: center;
+}
+.mobile-links a:active { background: #0062cc; }
+.mobile-resume { gap: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+.mobile-resume li { padding: 12px 16px; position: relative; }
+.mobile-resume li + li::before {
+  content: ""; position: absolute; top: 0; left: 16px; right: 0;
+  border-top: 0.5px solid rgba(60,60,67,0.16);
+}
+.mobile-org { font-style: normal; color: #6e6e73; font-size: 14px; }
+.mobile-toast { border-radius: 999px; bottom: calc(128px + env(safe-area-inset-bottom)); font-size: 14px; }
