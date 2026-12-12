@@ -112,7 +112,19 @@ const Mobile = () => {
   const [ccOpen, setCcOpen] = useState(false);
   const [airplane, setAirplane] = useState(false);
   const [flashlight, setFlashlight] = useState(false);
-  const [darkWall, setDarkWall] = useState(false);
+  const [wallpaper, setWallpaper] = useState(0);
+  const [ncOpen, setNcOpen] = useState(false);
+  const [notifications, setNotifications] = useState([
+    { id: "welcome", app: "about", title: "Jakob Szarkowicz", body: "Computer science student · Working student at dSPACE · Photographer.", time: "now" },
+    { id: "contact", app: "contact", title: "Contact", body: "Say hello — contact@szark.org", time: "now" },
+    { id: "project", app: "projects", title: "Latest project", body: `${projects[1].name} — ${projects[1].tagline}`, time: "now" },
+  ]);
+  const [trackProgress, setTrackProgress] = useState(74);
+  const [viewer, setViewer] = useState(null);
+  const [recents, setRecents] = useState([]);
+  const [sheetOrigin, setSheetOrigin] = useState("50% 88%");
+  const [termLines, setTermLines] = useState(["jakob@macfolio ~ % help", "about · projects · skills · contact · clear"]);
+  const [termInput, setTermInput] = useState("");
   const [brightness, setBrightness] = useState(1);
   const [toast, setToast] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -144,6 +156,7 @@ const Mobile = () => {
     if (timerLeft === null) return undefined;
     if (timerLeft <= 0) {
       showIsland({ kind: "timer-done", title: "Focus timer", detail: "Done — nice work." }, 5000);
+      setNotifications((prev) => [{ id: `timer-${Date.now()}`, app: null, title: "Focus timer", body: "Done — nice work.", time: "now" }, ...prev]);
       setTimerLeft(null);
       return undefined;
     }
@@ -151,6 +164,15 @@ const Mobile = () => {
     return () => clearTimeout(tick);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timerLeft]);
+
+  useEffect(() => {
+    if (!playing) return undefined;
+    const tick = setInterval(() => setTrackProgress((t) => {
+      if (t >= 467) { setPlaying(false); return 0; }
+      return t + 1;
+    }), 1000);
+    return () => clearInterval(tick);
+  }, [playing]);
 
   useEffect(() => {
     const cycle = setInterval(() => setPhotoIndex((i) => (i + 1) % gallery.length), 6000);
@@ -198,7 +220,12 @@ const Mobile = () => {
     }, 750);
   };
 
-  const openApp = (app) => {
+  const openApp = (app, event) => {
+    const rect = event?.currentTarget?.getBoundingClientRect?.();
+    if (rect) {
+      setSheetOrigin(`${((rect.left + rect.width / 2) / window.innerWidth) * 100}% ${((rect.top + rect.height / 2) / window.innerHeight) * 100}%`);
+    }
+    setRecents((prev) => [app.id, ...prev.filter((id) => id !== app.id)].slice(0, 4));
     if (pressFiredRef.current) { pressFiredRef.current = false; return; }
     if (jiggle) {
       setJiggle(false);
@@ -252,7 +279,7 @@ const Mobile = () => {
           type="button"
           className="mobile-app"
           aria-label={app.href ? `${app.name} (opens in new tab)` : app.name}
-          onClick={() => openApp(app)}
+          onClick={(e) => openApp(app, e)}
           onTouchStart={() => startPress(app)}
           onTouchEnd={endPress}
           onTouchMove={endPress}
@@ -342,6 +369,40 @@ const Mobile = () => {
     onTouchCancel: () => { pageTouchRef.current = null; },
   };
 
+  const WALLPAPERS = ["Original", "Dusk", "Mono", "Deep"];
+  const trackLabel = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  const timerFraction = timerLeft === null ? 0 : 1 - timerLeft / (25 * 60);
+  const ring = (fraction, size = 44) => (
+    <svg className="mobile-ring" width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="4" />
+      <circle cx="22" cy="22" r="19" fill="none" stroke="#ffd60a" strokeWidth="4" strokeLinecap="round"
+        strokeDasharray={2 * Math.PI * 19} strokeDashoffset={2 * Math.PI * 19 * (1 - fraction)}
+        transform="rotate(-90 22 22)" />
+    </svg>
+  );
+  const nowPlayingBar = (
+    <span className="mobile-track-progress" aria-hidden="true">
+      <span style={{ width: `${(trackProgress / 467) * 100}%` }} />
+    </span>
+  );
+  const runTerm = (raw) => {
+    const cmd = raw.trim().toLowerCase();
+    const out = {
+      help: "about · projects · skills · contact · clear",
+      about: profile.summary[0],
+      whoami: "jakob — CS student, working student at dSPACE, photographer",
+      projects: projects.slice(0, 5).map((item) => item.name).join(" · "),
+      skills: techStack.map((g) => `${g.category}: ${g.items.slice(0, 3).join(", ")}`).join(" | "),
+      contact: profile.email,
+    }[cmd] ?? `zsh: command not found: ${cmd} — try help`;
+    if (cmd === "clear") { setTermLines([]); return; }
+    setTermLines((prev) => [...prev.slice(-8), `jakob@macfolio ~ % ${raw}`, out]);
+  };
+  const calendarCells = (() => {
+    const first = now.startOf("month");
+    const blanks = (first.day() + 6) % 7;
+    return [...Array(blanks).fill(null), ...Array.from({ length: now.daysInMonth() }, (_, i) => i + 1)];
+  })();
   const searchResults = ALL_APPS.filter((app) =>
     app.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
@@ -350,10 +411,20 @@ const Mobile = () => {
     <section
       id="mobile"
       aria-label="Jakob Szarkowicz portfolio"
-      className={`${darkWall ? "mobile-dark-wall" : ""} ${open && !sheetClosing ? "mobile-sheet-open" : ""}`}
+      className={`mobile-wall-${wallpaper} ${open && !sheetClosing ? "mobile-sheet-open" : ""}`}
     >
-      <div className="mobile-status">
-        <time>{now.format("h:mm")}</time>
+      <div
+        className="mobile-status"
+        onTouchStart={(e) => { touchRef.current = { y: e.touches[0].clientY }; }}
+        onTouchEnd={(e) => {
+          if (touchRef.current && e.changedTouches[0].clientY - touchRef.current.y > 46 && !locked) setNcOpen(true);
+          touchRef.current = null;
+        }}
+      >
+        <button type="button" className="mobile-status-time" aria-label="Open Notification Center"
+          onClick={() => { if (!locked) setNcOpen(true); }}>
+          <time>{now.format("h:mm")}</time>
+        </button>
         <span className="mobile-island-wrap">
         <button
           type="button"
@@ -460,7 +531,16 @@ const Mobile = () => {
               setPage(Math.round(el.scrollLeft / el.clientWidth));
             }}
           >
-            <div className="mobile-page">
+            <div
+              className="mobile-page"
+              onTouchStart={(e) => {
+                if (e.target.closest("button, a")) return;
+                clearTimeout(pressTimerRef.current);
+                pressTimerRef.current = setTimeout(() => { buzz(12); setJiggle(true); }, 550);
+              }}
+              onTouchEnd={endPress}
+              onTouchMove={endPress}
+            >
               <header className="mobile-widget">
                 <img className="mobile-widget-photo" src="/images/jakob-3.jpg" alt="" />
                 <div>
@@ -481,13 +561,14 @@ const Mobile = () => {
                   <p className="mobile-widget-date">Now Playing</p>
                   <p className="mobile-widget-main"><strong>{TRACK.title}</strong></p>
                   <p className="mobile-widget-sub">{TRACK.artist}</p>
+                  {nowPlayingBar}
                   <button type="button" className="mobile-widget-link" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
                     <PlayPause playing={playing} /> {playing ? "Pause" : "Play"} <EqBars playing={playing} />
                   </button>
                 </div>
                 <div className="mobile-widget small">
                   <p className="mobile-widget-date">Focus</p>
-                  <p className="mobile-widget-main"><strong>{timerLabel ?? "25:00"}</strong></p>
+                  <span className="mobile-focus-row">{ring(timerFraction, 38)}<strong>{timerLabel ?? "25:00"}</strong></span>
                   <p className="mobile-widget-sub">{timerLeft === null ? "Deep-work timer" : "Timer running"}</p>
                   <button type="button" className="mobile-widget-link" onClick={toggleTimer}>
                     {timerLeft === null ? "Start" : "Stop"}
@@ -495,18 +576,29 @@ const Mobile = () => {
                 </div>
               </div>
               {jiggle ? (
-                <button type="button" className="mobile-jiggle-done" onClick={() => setJiggle(false)}>
-                  Done
-                </button>
+                <>
+                  {hidden.size ? (
+                    <button type="button" className="mobile-jiggle-reset" onClick={() => setHidden(new Set())}>
+                      Reset hidden
+                    </button>
+                  ) : null}
+                  <button type="button" className="mobile-jiggle-done" onClick={() => setJiggle(false)}>
+                    Done
+                  </button>
+                </>
               ) : null}
             </div>
 
             <div className="mobile-page mobile-page-today">
               <div className="mobile-today">
-                <div className="mobile-widget small">
-                  <p className="mobile-widget-date">{now.format("dddd")}</p>
-                  <p className="mobile-today-day">{now.format("D")}</p>
-                  <p className="mobile-today-month">{now.format("MMMM YYYY")}</p>
+                <div className="mobile-widget small mobile-calendar-widget">
+                  <p className="mobile-widget-date">{now.format("MMMM")}</p>
+                  <div className="mobile-calendar-grid" aria-label={`Calendar, today is ${now.format("MMMM D")}`}>
+                    {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className="mobile-calendar-head">{d}</span>)}
+                    {calendarCells.map((day, i) => (
+                      <span key={i} className={day === now.date() ? "today" : ""}>{day ?? ""}</span>
+                    ))}
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -519,7 +611,12 @@ const Mobile = () => {
                 </button>
                 <div className="mobile-widget wide">
                   <p className="mobile-widget-date">Now Playing</p>
-                  <p className="mobile-widget-main"><strong>{TRACK.title}</strong> — {TRACK.artist}</p>
+                  <span className="mobile-track-row">
+                    <span className="mobile-track-art" aria-hidden="true"><Glyph name="note" size={22} /></span>
+                    <span className="mobile-widget-main"><strong>{TRACK.title}</strong> — {TRACK.artist}</span>
+                  </span>
+                  {nowPlayingBar}
+                  <span className="mobile-track-times"><span>{trackLabel(trackProgress)}</span><span>-{trackLabel(467 - trackProgress)}</span></span>
                   <button
                     type="button"
                     className="mobile-widget-link"
@@ -530,7 +627,7 @@ const Mobile = () => {
                 </div>
                 <div className="mobile-widget wide">
                   <p className="mobile-widget-date">Focus</p>
-                  <p className="mobile-today-focus">Theoretical CS · Formal methods · Quantum computing</p>
+                  <span className="mobile-focus-row">{ring(timerFraction)}<span className="mobile-today-focus">Theoretical CS · Formal methods · Quantum computing</span></span>
                   <button
                     type="button"
                     className="mobile-widget-link"
@@ -584,8 +681,9 @@ const Mobile = () => {
                 <button type="button" className={!airplane ? "on" : ""} onClick={() => setAirplane(false)}>
                   <span><Glyph name="wifi" size={22} /></span>Wi-Fi
                 </button>
-                <button type="button" className={darkWall ? "on" : ""} onClick={() => setDarkWall((d) => !d)}>
-                  <span><Glyph name="moon" size={21} /></span>Dark
+                <button type="button" className={wallpaper ? "on" : ""} aria-label={`Wallpaper: ${WALLPAPERS[wallpaper]}. Tap to change.`}
+                  onClick={() => { const next = (wallpaper + 1) % WALLPAPERS.length; setWallpaper(next); showToast(`Wallpaper: ${WALLPAPERS[next]}`); }}>
+                  <span><Glyph name="moon" size={21} /></span>{WALLPAPERS[wallpaper]}
                 </button>
                 <button type="button" className={flashlight ? "on" : ""} onClick={() => setFlashlight((f) => !f)}>
                   <span><Glyph name="flashlight" size={21} /></span>Light
@@ -652,10 +750,34 @@ const Mobile = () => {
             />
             <button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(""); }}>Cancel</button>
           </div>
-          <div className="mobile-grid mobile-search-grid">
-            {searchResults.map((app) => appButton(app))}
-          </div>
-          {searchResults.length === 0 ? <p className="mobile-search-empty">No results for “{searchQuery}”</p> : null}
+          {searchQuery.trim() === "" ? (
+            <>
+              {recents.length ? (
+                <>
+                  <h3 className="mobile-search-header">Recent</h3>
+                  <div className="mobile-grid mobile-search-grid">
+                    {recents.map((id) => ALL_APPS.find((app) => app.id === id)).filter(Boolean).map((app) => appButton(app))}
+                  </div>
+                </>
+              ) : null}
+              <h3 className="mobile-search-header">Suggested</h3>
+              <div className="mobile-grid mobile-search-grid">
+                {["projects", "photos", "contact", "szark"].map((id) => ALL_APPS.find((app) => app.id === id)).filter(Boolean).map((app) => appButton(app))}
+              </div>
+            </>
+          ) : (
+            <>
+              {[["Apps", searchResults.filter((app) => !app.href)], ["Websites", searchResults.filter((app) => app.href)]]
+                .filter(([, apps]) => apps.length)
+                .map(([label, apps]) => (
+                  <div key={label}>
+                    <h3 className="mobile-search-header">{label}</h3>
+                    <div className="mobile-grid mobile-search-grid">{apps.map((app) => appButton(app))}</div>
+                  </div>
+                ))}
+              {searchResults.length === 0 ? <p className="mobile-search-empty">No results for “{searchQuery}”</p> : null}
+            </>
+          )}
         </div>
       ) : null}
 
@@ -670,7 +792,10 @@ const Mobile = () => {
           className={`mobile-sheet ${sheetClosing ? "closing" : ""} ${sheetDrag ? "dragging" : ""}`}
           role="dialog"
           aria-modal="true"
-          style={sheetDrag ? { transform: `translateY(${sheetDrag}px) scale(${1 - Math.min(sheetDrag / 2400, 0.04)})`, borderRadius: "38px" } : undefined}
+          style={{
+            transformOrigin: sheetOrigin,
+            ...(sheetDrag ? { transform: `translateY(${sheetDrag}px) scale(${1 - Math.min(sheetDrag / 2400, 0.04)})`, borderRadius: "38px" } : {}),
+          }}
           onTouchStart={(e) => {
             const body = e.currentTarget.querySelector(".mobile-sheet-body");
             sheetTouchRef.current = {
@@ -763,7 +888,11 @@ const Mobile = () => {
             {open === "photos" && (
               <>
                 <div className="mobile-gallery">
-                  {gallery.map((photo) => <img key={photo.id} src={photo.img} alt={photo.caption} loading="lazy" />)}
+                  {gallery.map((photo, index) => (
+                    <button key={photo.id} type="button" aria-label={`Open ${photo.caption}`} onClick={() => setViewer(index)}>
+                      <img src={photo.img} alt={photo.caption} loading="lazy" />
+                    </button>
+                  ))}
                 </div>
                 <p>More photography, paired with poems, at <a href="https://szark.org" target="_blank" rel="noopener noreferrer">szark.org</a>.</p>
               </>
@@ -790,7 +919,15 @@ const Mobile = () => {
             {open === "terminal" && (
               <>
                 <p className="mobile-lead">Terminal</p>
-                <p>On desktop this is a live shell — type <code>help</code> there. The short version:</p>
+                <div className="mobile-term">
+                  {termLines.map((line, i) => <p key={i}>{line}</p>)}
+                  <form onSubmit={(e) => { e.preventDefault(); if (termInput.trim()) runTerm(termInput); setTermInput(""); }}>
+                    <span aria-hidden="true">%</span>
+                    <input value={termInput} onChange={(e) => setTermInput(e.target.value)}
+                      placeholder="help" aria-label="Terminal command" autoCapitalize="none" autoCorrect="off" enterKeyHint="go" />
+                  </form>
+                </div>
+                <p>On desktop this is the full live shell. The short version:</p>
                 <h3 className="mobile-section-header">Stack</h3>
                 <dl className="mobile-facts">
                   {techStack.map((group) => (
@@ -829,6 +966,10 @@ const Mobile = () => {
                 <h3 className="mobile-section-header">Links</h3>
                 <div className="mobile-links">
                   <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                  <button type="button" className="mobile-copy-mail"
+                    onClick={() => { navigator.clipboard?.writeText(profile.email); showToast("Email copied"); }}>
+                    Copy email
+                  </button>
                   {socials.map((social) => (
                     <a key={social.id} href={social.link} target="_blank" rel="noopener noreferrer">{social.text}<Glyph name="external" size={15} /></a>
                   ))}
@@ -842,6 +983,64 @@ const Mobile = () => {
             aria-label="Close app"
             onClick={closeSheet}
           />
+        </div>
+      ) : null}
+
+      {ncOpen && !locked ? (
+        <div className="mobile-nc" role="dialog" aria-label="Notification Center"
+          onTouchStart={(e) => { touchRef.current = { y: e.touches[0].clientY }; }}
+          onTouchEnd={(e) => {
+            if (touchRef.current && touchRef.current.y - e.changedTouches[0].clientY > 60) setNcOpen(false);
+            touchRef.current = null;
+          }}>
+          <p className="mobile-nc-date">{now.format("dddd, MMMM D")}</p>
+          <p className="mobile-nc-time">{now.format("h:mm")}</p>
+          <div className="mobile-nc-head">
+            <h2>Notification Center</h2>
+            {notifications.length ? (
+              <button type="button" onClick={() => setNotifications([])}>Clear all</button>
+            ) : null}
+          </div>
+          {notifications.length === 0 ? <p className="mobile-nc-empty">No notifications</p> : null}
+          {notifications.map((note) => (
+            <button key={note.id} type="button" className="mobile-nc-card"
+              onClick={() => {
+                setNcOpen(false);
+                if (note.app) { setProject(null); setSheetClosing(false); setOpen(note.app); }
+              }}>
+              <span className="mobile-lock-notif-icon" aria-hidden="true"><Glyph name="person" size={21} /></span>
+              <span>
+                <strong>{note.title}</strong> <small>{note.time}</small>
+                <span>{note.body}</span>
+              </span>
+            </button>
+          ))}
+          <button type="button" className="mobile-nc-close" aria-label="Close Notification Center" onClick={() => setNcOpen(false)} />
+          <span className="mobile-home-indicator" aria-hidden="true" />
+        </div>
+      ) : null}
+
+      {viewer !== null ? (
+        <div className="mobile-viewer" role="dialog" aria-label={gallery[viewer].caption}
+          onTouchStart={(e) => { touchRef.current = { x: e.touches[0].clientX }; }}
+          onTouchEnd={(e) => {
+            const dx = e.changedTouches[0].clientX - (touchRef.current?.x ?? 0);
+            if (dx < -50) setViewer((v) => (v + 1) % gallery.length);
+            if (dx > 50) setViewer((v) => (v - 1 + gallery.length) % gallery.length);
+            touchRef.current = null;
+          }}>
+          <button type="button" className="mobile-viewer-close" aria-label="Close viewer" onClick={() => setViewer(null)}>×</button>
+          <img key={gallery[viewer].id} src={gallery[viewer].img} alt={gallery[viewer].caption} />
+          <p>{gallery[viewer].caption} · {viewer + 1} of {gallery.length}</p>
+          <small>{gallery[viewer].tags.join(" · ")}</small>
+          <div className="mobile-viewer-nav">
+            <button type="button" aria-label="Previous photo" onClick={() => setViewer((v) => (v - 1 + gallery.length) % gallery.length)}>
+              <Glyph name="chevron" size={20} />
+            </button>
+            <button type="button" aria-label="Next photo" onClick={() => setViewer((v) => (v + 1) % gallery.length)}>
+              <Glyph name="chevronRight" size={20} />
+            </button>
+          </div>
         </div>
       ) : null}
     </section>

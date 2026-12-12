@@ -1933,3 +1933,189 @@ body {
   backdrop-filter: blur(28px) saturate(1.6);
   -webkit-backdrop-filter: blur(28px) saturate(1.6);
 }
+
+/* --- Iteration 10: third mobile sharpening ---
+   Icon-origin app morph, Notification Center, widget quality
+   (calendar grid, track progress, focus ring), Photos viewer,
+   mini Terminal, grouped search, wallpaper variants, jiggle
+   reset. Mobile-scoped; desktop untouched. */
+
+/* App open/close morphs from the tapped icon (transform-origin
+   is set inline from the icon rect). */
+@keyframes mobile-sheet-in {
+  from { transform: scale(0.16); opacity: 0.4; border-radius: 44px; }
+  to { transform: none; opacity: 1; border-radius: 0; }
+}
+.mobile-sheet { animation: mobile-sheet-in 0.46s var(--m-spring) backwards; }
+.mobile-sheet.closing {
+  transform: scale(0.16);
+  border-radius: 44px;
+  opacity: 0;
+  transition: transform 0.34s var(--m-spring), opacity 0.28s ease, border-radius 0.34s var(--m-spring);
+}
+
+/* Status time is the Notification Center affordance */
+.mobile-status-time {
+  grid-column: 1; justify-self: start; background: none; border: 0;
+  color: inherit; font: inherit; padding: 0; min-height: 44px;
+  display: grid; align-items: center; cursor: pointer;
+}
+.mobile-status-time time { padding-left: 14px; }
+
+/* Notification Center: opaque-enough material (WKWebView has no
+   backdrop-filter), iOS stack cards, clear-all. */
+.mobile-nc {
+  position: fixed; inset: 0; z-index: 45;
+  display: flex; flex-direction: column; align-items: stretch;
+  padding: calc(max(8px, env(safe-area-inset-top)) + 54px) 16px max(14px, env(safe-area-inset-bottom));
+  background: rgba(14, 18, 24, 0.88);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  backdrop-filter: blur(30px) saturate(1.5);
+  color: #fff; overflow-y: auto;
+  animation: mobile-nc-in 0.44s var(--m-spring) both;
+}
+@keyframes mobile-nc-in {
+  from { opacity: 0; transform: translateY(-34px); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-nc-date { text-align: center; font-size: 17px; font-weight: 600; }
+.mobile-nc-time {
+  text-align: center; font-size: 64px; font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums;
+}
+.mobile-nc-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 22px 4px 10px;
+}
+.mobile-nc-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.mobile-nc-head button {
+  background: rgba(255,255,255,0.20); color: #fff; border: 0;
+  border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+  min-height: 32px; cursor: pointer;
+}
+.mobile-nc-card {
+  display: flex; gap: 12px; align-items: flex-start; text-align: left;
+  width: 100%; margin-bottom: 10px; padding: 14px 16px;
+  background: rgba(44, 48, 56, 0.92); color: #fff; border: 0;
+  border-radius: var(--m-r-widget); cursor: pointer; font: inherit;
+  animation: mobile-search-in 0.4s var(--m-spring) both;
+}
+.mobile-nc-card > span:last-child { display: grid; gap: 2px; font-size: 15px; line-height: 1.38; }
+.mobile-nc-card small { color: rgba(255,255,255,0.65); font-size: 13px; }
+.mobile-nc-empty { text-align: center; color: rgba(255,255,255,0.75); margin-top: 30px; font-size: 15px; }
+.mobile-nc-close {
+  margin-top: auto; min-height: 44px; background: none; border: 0; cursor: pointer;
+}
+.mobile-nc .mobile-home-indicator { margin: 0 auto; }
+
+/* Widgets: calendar month grid, track progress, focus ring */
+.mobile-calendar-widget { justify-content: flex-start; }
+.mobile-calendar-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0;
+  width: 100%; margin-top: 8px; text-align: center;
+  font-size: 11.5px; font-variant-numeric: tabular-nums;
+}
+.mobile-calendar-grid span { padding: 2.5px 0; border-radius: 999px; color: rgba(255,255,255,0.92); }
+.mobile-calendar-grid .mobile-calendar-head {
+  color: rgba(255,255,255,0.6); font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+}
+.mobile-calendar-grid .today { background: #ff453a; color: #fff; font-weight: 700; }
+.mobile-track-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.mobile-track-art {
+  width: 46px; height: 46px; flex: none; border-radius: 11px;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(150deg, #7d5ba6, #2e7d94);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.30);
+}
+.mobile-track-progress {
+  display: block; width: 100%; height: 5px; margin-top: 12px;
+  border-radius: 999px; background: rgba(255,255,255,0.28); overflow: hidden;
+}
+.mobile-home-widgets .mobile-track-progress { margin-top: 10px; }
+.mobile-track-progress > span {
+  display: block; height: 100%; border-radius: 999px; background: #fff;
+  transition: width 1s linear;
+}
+.mobile-track-times {
+  display: flex; justify-content: space-between; width: 100%; margin-top: 5px;
+  font-size: 11.5px; color: rgba(255,255,255,0.75); font-variant-numeric: tabular-nums;
+}
+.mobile-focus-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.mobile-focus-row strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.mobile-ring { flex: none; }
+.mobile-ring circle:last-child { transition: stroke-dashoffset 1s linear; }
+
+/* Photos: 3-column grid + full-screen viewer with swipe */
+.mobile-gallery { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.mobile-gallery button { padding: 0; border: 0; background: none; cursor: pointer; display: block; }
+.mobile-gallery img { border-radius: 4px; display: block; }
+.mobile-viewer {
+  position: fixed; inset: 0; z-index: 50; background: #000; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(max(8px, env(safe-area-inset-top)) + 44px) 0 max(20px, env(safe-area-inset-bottom));
+  animation: mobile-fade-in 0.3s ease both;
+}
+.mobile-viewer img {
+  max-width: 100%; max-height: 68dvh; object-fit: contain;
+  animation: mobile-photo-in 0.35s ease both;
+}
+.mobile-viewer p { margin-top: 16px; font-size: 15px; font-weight: 600; }
+.mobile-viewer small { color: rgba(255,255,255,0.65); font-size: 13px; margin-top: 3px; text-transform: capitalize; }
+.mobile-viewer-close {
+  position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 48px); right: 16px;
+  width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255,255,255,0.18); color: #fff; font-size: 20px; line-height: 1;
+}
+.mobile-viewer-nav { display: flex; gap: 18px; margin-top: 18px; }
+.mobile-viewer-nav button {
+  width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255,255,255,0.16); color: #fff; display: grid; place-items: center;
+}
+.mobile-viewer-nav button:active { background: rgba(255,255,255,0.32); transform: scale(0.94); }
+
+/* Mini Terminal sheet */
+.mobile-term {
+  background: #111113; color: #e8e8ea; border-radius: 16px;
+  padding: 14px 16px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere;
+}
+.mobile-term p { margin: 0 0 4px; }
+.mobile-term form { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.mobile-term form span { color: #30d158; font-weight: 700; }
+.mobile-term input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: none;
+  color: inherit; font: inherit; padding: 6px 0; caret-color: #30d158;
+}
+.mobile-copy-mail {
+  background: rgba(0,122,255,0.12); color: var(--m-blue); border: 0;
+  border-radius: 13px; padding: 14px; font-size: 16px; font-weight: 600;
+  min-height: 50px; cursor: pointer; font-family: inherit;
+}
+.mobile-copy-mail:active { background: rgba(0,122,255,0.22); transform: scale(0.98); }
+
+/* Search: grouped headers, suggested/recent */
+.mobile-search-header {
+  color: rgba(255,255,255,0.85); font-size: 15px; font-weight: 700;
+  letter-spacing: -0.01em; margin: 20px 2px 12px; text-align: left;
+}
+.mobile-search { overflow-y: auto; }
+
+/* Wallpaper variants: calm treatments over the bundled wallpaper.
+   Overlay tints work without backdrop-filter (WKWebView). */
+#mobile.mobile-wall-1::before, #mobile.mobile-wall-2::before, #mobile.mobile-wall-3::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  transition: background 0.5s ease;
+}
+#mobile.mobile-wall-1::before { background: linear-gradient(180deg, rgba(88,44,92,0.42), rgba(20,24,60,0.48)); }
+#mobile.mobile-wall-2::before { background: rgba(24,24,28,0.62); }
+#mobile.mobile-wall-3::before { background: linear-gradient(180deg, rgba(4,34,52,0.55), rgba(2,16,28,0.66)); }
+#mobile { isolation: isolate; position: relative; }
+
+/* Jiggle reset pill mirrors Done */
+.mobile-jiggle-reset {
+  position: absolute; top: 2px; left: 20px; z-index: 5;
+  padding: 7px 17px; font-size: 14px; font-weight: 600;
+  background: rgba(242,242,247,0.97); color: #1c1c1e; border: 0;
+  border-radius: 999px; cursor: pointer; min-height: 36px;
+  animation: mobile-pop 0.3s var(--m-spring-soft) both;
+}
