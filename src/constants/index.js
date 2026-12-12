@@ -44,7 +44,7 @@ const dockApps = [
   { id: "safari", name: "Writing & Links", icon: "safari.png", canOpen: true },
   { id: "photos", name: "Gallery", icon: "photos.png", canOpen: true },
   { id: "contact", name: "Contact", icon: "contact.png", canOpen: true },
-  { id: "terminal", name: "Skills", icon: "terminal.png", canOpen: true },
+  { id: "terminal", name: "Terminal", icon: "terminal.png", canOpen: true },
   { id: "resume", name: "Resume", icon: "pdf.png", canOpen: true },
 ];
 

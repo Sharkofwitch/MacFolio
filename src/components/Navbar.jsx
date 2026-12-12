@@ -45,7 +45,7 @@ const Navbar = () => {
 
     const windowNames = {
         finder: "Projects", safari: "Writing & Links", photos: "Gallery",
-        contact: "Contact", terminal: "Skills", resume: "Resume",
+        contact: "Contact", terminal: "Terminal", resume: "Resume",
         txtfile: "Text", imgfile: "Preview",
     };
     const openWindows = Object.entries(windows).filter(([, win]) => win.isOpen);

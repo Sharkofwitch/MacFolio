@@ -1,7 +1,7 @@
 import { WindowControls } from "#components";
-import { profile, resumeEntries } from "#constants";
+import { profile } from "#constants";
 import WindowWrapper from "#hoc/WindowWrapper";
-import { Download } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import { Document, Page, pdfjs } from "react-pdf";
 
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -11,6 +11,9 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
     import.meta.url,
 ).toString();
 
+// The PDF is the content. The side column only carries what the PDF
+// does not: file facts, quick contact actions and a pointer to the
+// rest of the desktop — no restated CV sections.
 const Resume = () => {
     return (
         <>
@@ -23,29 +26,38 @@ const Resume = () => {
             </div>
 
             <div className="resume-body">
-                <div className="resume-summary">
-                    <p className="font-semibold text-gray-800">{profile.role}</p>
-                    <p className="text-sm text-gray-500">{profile.location} · {profile.email}</p>
-                    <ul>
-                        {resumeEntries.map((entry) => (
-                            <li key={`${entry.period}-${entry.title}`}>
-                                <p className="resume-period">{entry.period}</p>
-                                <div>
-                                    <p className="font-semibold text-gray-800">{entry.title}</p>
-                                    <p className="text-sm italic text-gray-500">{entry.org}</p>
-                                    {entry.points.map((point) => (
-                                        <p key={point} className="text-sm text-gray-600">— {point}</p>
-                                    ))}
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
                 <div className="resume-pdf">
                     <Document file="/files/resume.pdf" loading={<p className="p-5 text-sm text-gray-500">Loading PDF…</p>}>
-                        <Page pageNumber={1} width={420} renderTextLayer renderAnnotationLayer />
+                        <Page pageNumber={1} width={460} renderTextLayer renderAnnotationLayer />
                     </Document>
                 </div>
+
+                <aside className="resume-side">
+                    <p className="resume-side-title">One page, current</p>
+                    <dl className="resume-facts">
+                        <div><dt>Format</dt><dd>PDF, 1 page, A4</dd></div>
+                        <div><dt>Language</dt><dd>English (German version on request)</dd></div>
+                        <div><dt>Updated</dt><dd>December 2026</dd></div>
+                        <div><dt>Based in</dt><dd>{profile.location}</dd></div>
+                    </dl>
+
+                    <div className="resume-actions">
+                        <a href="/files/resume.pdf" download>
+                            <Download size={15} /> Download PDF
+                        </a>
+                        <a href="/files/resume.pdf" target="_blank" rel="noopener noreferrer">
+                            <ExternalLink size={15} /> Open in new tab
+                        </a>
+                        <a href={`mailto:${profile.email}?subject=Resume`}>
+                            {profile.email}
+                        </a>
+                    </div>
+
+                    <p className="resume-note">
+                        Projects behind the CV entries live in the Projects
+                        folder and in the Terminal — try <code>help</code> there.
+                    </p>
+                </aside>
             </div>
         </>
     );

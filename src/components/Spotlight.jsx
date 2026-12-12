@@ -55,7 +55,7 @@ const Spotlight = () => {
       { id: "app-about", kind: "App", name: "About me", detail: "Profile and facts", run: () => { setActiveLocation(locations.about); openWindow("finder"); } },
       { id: "app-photos", kind: "App", name: "Gallery", detail: "Photos", run: () => openWindow("photos") },
       { id: "app-safari", kind: "App", name: "Writing & Links", detail: "Safari", run: () => openWindow("safari") },
-      { id: "app-terminal", kind: "App", name: "Skills", detail: "Terminal", run: () => openWindow("terminal") },
+      { id: "app-terminal", kind: "App", name: "Terminal", detail: "Type help — ask about Jakob", run: () => openWindow("terminal") },
       { id: "app-contact", kind: "App", name: "Contact", detail: "contact@szark.org", run: () => openWindow("contact") },
       { id: "app-resume", kind: "App", name: "Resume", detail: "CV and PDF download", run: () => openWindow("resume") },
       ...webApps.map((app) => ({
