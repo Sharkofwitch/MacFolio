@@ -9,21 +9,21 @@ import AppIcon from "./AppIcon";
 // websites are apps. Same content source as the desktop.
 const APPS = [
   { id: "about", name: "About", icon: "/images/jakob-3.jpg", bg: "#f2f2f7", full: true },
-  { id: "writing", name: "Writing", icon: "/images/safari.png", bg: "#ffffff" },
+  { id: "writing", name: "Writing", glyphIcon: "pen", bg: "linear-gradient(160deg, #ff9f0a, #ff6a00)" },
   { id: "terminal", name: "Terminal", icon: "/images/terminal.png", bg: "#111827" },
-  { id: "resume", name: "Resume", icon: "/images/pdf.png", bg: "#ffffff" },
+  { id: "resume", name: "Resume", glyphIcon: "doc", bg: "linear-gradient(160deg, #ff453a, #c81e1e)" },
 ];
 
 const DOCK_APPS = [
-  { id: "projects", name: "Projects", icon: "/images/folder.png", bg: "#e8f0fe" },
+  { id: "projects", name: "Projects", glyphIcon: "folder", bg: "linear-gradient(160deg, #64b5f6, #1e6fd9)" },
   { id: "photos", name: "Photos", icon: "/images/photos.png", bg: "#ffffff" },
-  { id: "contact", name: "Contact", icon: "/images/contact.png", bg: "#e7f6ec" },
+  { id: "contact", name: "Contact", glyphIcon: "person", bg: "linear-gradient(160deg, #30d158, #159947)" },
 ];
 const DOCK_WEB = webApps.find((app) => app.id === "szark");
 const GRID_WEB = webApps.filter((app) => app.id !== "szark");
 const GRID_LINKS = [
-  { id: "github", name: "GitHub", href: "https://github.com/Sharkofwitch", icon: "/icons/github.svg", bg: "#24292f" },
-  { id: "linkedin", name: "LinkedIn", href: "https://www.linkedin.com/in/szark", icon: "/icons/linkedin.svg", bg: "#0a66c2" },
+  { id: "github", name: "GitHub", href: "https://github.com/Sharkofwitch", icon: "/icons/github.svg", bg: "#ffffff", plain: true },
+  { id: "linkedin", name: "LinkedIn", href: "https://www.linkedin.com/in/szark", icon: "/icons/linkedin.svg", bg: "#ffffff", plain: true },
 ];
 const WEB_TILE = {
   szark: "linear-gradient(160deg, #2e7d94, #173f4d)",
@@ -73,6 +73,10 @@ const GLYPH_PATHS = {
   external: "M14 5h5v5 M19 5l-7.5 7.5 M19 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5.5",
   sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2 M5 5l1.4 1.4 M17.6 17.6 19 19 M19 5l-1.4 1.4 M6.4 17.6 5 19",
   note: "M9 18V6l10-2v11.5 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z M19 15.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+  pen: "M17.5 3.5a2.8 2.8 0 0 1 4 4L8 21l-5 1 1-5L17.5 3.5Z M14.5 6.5l3 3",
+  doc: "M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z M14 3v5h5 M9.5 13h5 M9.5 16.5h5",
+  folder: "M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z",
+  person: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M4.5 20.5a7.5 7.5 0 0 1 15 0",
 };
 const Glyph = ({ name, size = 20 }) => (
   <svg className="mobile-glyph" width={size} height={size} viewBox="0 0 24 24" fill="none"
@@ -127,6 +131,7 @@ const Mobile = () => {
   const pressTimerRef = useRef(null);
   const pressFiredRef = useRef(false);
   const sheetTouchRef = useRef(null);
+  const pageTouchRef = useRef(null);
   const closeTimerRef = useRef(null);
   const notifiedRef = useRef(false);
 
@@ -246,6 +251,7 @@ const Mobile = () => {
         <button
           type="button"
           className="mobile-app"
+          aria-label={app.href ? `${app.name} (opens in new tab)` : app.name}
           onClick={() => openApp(app)}
           onTouchStart={() => startPress(app)}
           onTouchEnd={endPress}
@@ -254,9 +260,13 @@ const Mobile = () => {
         >
           {app.href && app.glyph ? (
             <AppIcon app={{ ...app, bg: WEB_TILE[app.id] ?? app.bg }} className="mobile-app-icon web" />
+          ) : app.glyphIcon ? (
+            <span className="mobile-app-icon mobile-glyph-tile" style={{ background: app.bg }}>
+              <Glyph name={app.glyphIcon} size={30} />
+            </span>
           ) : (
             <span className="mobile-app-icon" style={{ backgroundColor: app.bg }}>
-              <img src={app.icon} alt="" className={app.full ? "mobile-full-img" : app.href ? "mobile-glyph-img" : ""} />
+              <img src={app.icon} alt="" loading="eager" decoding="async" className={app.full ? "mobile-full-img" : app.plain ? "mobile-plain-img" : app.href ? "mobile-glyph-img" : ""} />
             </span>
           )}
           {inDock ? null : <span className="mobile-app-name">{app.name}</span>}
@@ -293,9 +303,44 @@ const Mobile = () => {
     setIslandExpanded((expanded) => !expanded);
   };
 
+  const togglePlay = () => {
+    setPlaying((p) => !p);
+    showIsland({ kind: "nowplaying", title: TRACK.title, detail: TRACK.artist }, 0);
+  };
+  const toggleTimer = () => {
+    if (timerLeft === null) {
+      setTimerLeft(25 * 60);
+      showIsland({ kind: "timer", title: "25:00", detail: "Focus timer" }, 0);
+    } else {
+      setTimerLeft(null);
+      setIsland(null);
+    }
+  };
+
   const timerLabel = timerLeft !== null
     ? `${String(Math.floor(timerLeft / 60)).padStart(2, "0")}:${String(timerLeft % 60).padStart(2, "0")}`
     : null;
+
+  const goPage = (index) => {
+    const el = pagesRef.current;
+    if (el) el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
+  };
+  const pageTouch = {
+    onTouchStart: (e) => {
+      pageTouchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    },
+    onTouchEnd: (e) => {
+      const start = pageTouchRef.current;
+      pageTouchRef.current = null;
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.x;
+      const dy = e.changedTouches[0].clientY - start.y;
+      if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        goPage(dx < 0 ? 1 : 0);
+      }
+    },
+    onTouchCancel: () => { pageTouchRef.current = null; },
+  };
 
   const searchResults = ALL_APPS.filter((app) =>
     app.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
@@ -309,12 +354,16 @@ const Mobile = () => {
     >
       <div className="mobile-status">
         <time>{now.format("h:mm")}</time>
+        <span className="mobile-island-wrap">
         <button
           type="button"
           className={`mobile-island ${island ? "active" : ""} ${islandExpanded ? "expanded" : ""}`}
           onClick={islandTap}
-          aria-label={island ? `Dynamic Island: ${island.title}` : "Dynamic Island"}
+          tabIndex={island ? 0 : -1}
+          aria-hidden={!island}
+          aria-label={island ? `Dynamic Island: ${island.title}` : undefined}
         >
+          {!island ? <span className="mobile-island-camera" aria-hidden="true" /> : null}
           {island ? (
             <span className="mobile-island-content" key={`${island.kind}-${island.title}`}>
               {island.kind === "faceid" ? <span className="mobile-island-face"><Glyph name="faceid" size={19} /></span> : null}
@@ -336,6 +385,7 @@ const Mobile = () => {
             </span>
           ) : null}
         </button>
+        </span>
         <button
           type="button"
           className="mobile-cc-button"
@@ -371,7 +421,7 @@ const Mobile = () => {
           <p className="mobile-lock-date">{now.format("dddd, MMMM D")}</p>
           <p className="mobile-lock-time">{now.format("h:mm")}</p>
           <div className="mobile-lock-notification">
-            <img src="/images/contact.png" alt="" />
+            <span className="mobile-lock-notif-icon" aria-hidden="true"><Glyph name="person" size={21} /></span>
             <div>
               <p><strong>Jakob Szarkowicz</strong> <span>now</span></p>
               <p>Computer science student · Working student at dSPACE · Photographer. Swipe up to explore.</p>
@@ -404,6 +454,7 @@ const Mobile = () => {
           <div
             className="mobile-pages"
             ref={pagesRef}
+            {...pageTouch}
             onScroll={(e) => {
               const el = e.currentTarget;
               setPage(Math.round(el.scrollLeft / el.clientWidth));
@@ -424,6 +475,24 @@ const Mobile = () => {
                 {APPS.map((app) => appButton(app))}
                 {GRID_WEB.map((app) => appButton(app))}
                 {GRID_LINKS.map((app) => appButton(app))}
+              </div>
+              <div className="mobile-home-widgets">
+                <div className="mobile-widget small">
+                  <p className="mobile-widget-date">Now Playing</p>
+                  <p className="mobile-widget-main"><strong>{TRACK.title}</strong></p>
+                  <p className="mobile-widget-sub">{TRACK.artist}</p>
+                  <button type="button" className="mobile-widget-link" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
+                    <PlayPause playing={playing} /> {playing ? "Pause" : "Play"} <EqBars playing={playing} />
+                  </button>
+                </div>
+                <div className="mobile-widget small">
+                  <p className="mobile-widget-date">Focus</p>
+                  <p className="mobile-widget-main"><strong>{timerLabel ?? "25:00"}</strong></p>
+                  <p className="mobile-widget-sub">{timerLeft === null ? "Deep-work timer" : "Timer running"}</p>
+                  <button type="button" className="mobile-widget-link" onClick={toggleTimer}>
+                    {timerLeft === null ? "Start" : "Stop"}
+                  </button>
+                </div>
               </div>
               {jiggle ? (
                 <button type="button" className="mobile-jiggle-done" onClick={() => setJiggle(false)}>
@@ -454,10 +523,7 @@ const Mobile = () => {
                   <button
                     type="button"
                     className="mobile-widget-link"
-                    onClick={() => {
-                      setPlaying((p) => !p);
-                      showIsland({ kind: "nowplaying", title: TRACK.title, detail: TRACK.artist }, 0);
-                    }}
+                    onClick={togglePlay}
                   >
                     <PlayPause playing={playing} /> {playing ? "Pause" : "Play"} <EqBars playing={playing} />
                   </button>
@@ -468,15 +534,7 @@ const Mobile = () => {
                   <button
                     type="button"
                     className="mobile-widget-link"
-                    onClick={() => {
-                      if (timerLeft === null) {
-                        setTimerLeft(25 * 60);
-                        showIsland({ kind: "timer", title: "25:00", detail: "Focus timer" }, 0);
-                      } else {
-                        setTimerLeft(null);
-                        setIsland(null);
-                      }
-                    }}
+                    onClick={toggleTimer}
                   >
                     {timerLeft === null ? "Start 25:00 focus timer" : `Stop timer (${timerLabel})`}
                   </button>
@@ -496,7 +554,7 @@ const Mobile = () => {
             </div>
           </div>
 
-          <div className="mobile-dots-row">
+          <div className="mobile-dots-row" {...pageTouch}>
             <div className="mobile-dots" aria-hidden="true">
               {[0, 1].map((i) => (
                 <span key={i} className={page === i ? "active" : ""} />
@@ -518,53 +576,55 @@ const Mobile = () => {
       {ccOpen ? (
         <div className="mobile-cc-backdrop" onClick={() => setCcOpen(false)}>
           <div className="mobile-cc" role="dialog" aria-label="Control Center" onClick={(e) => e.stopPropagation()}>
-            <div className="mobile-cc-grid">
-              <button type="button" className={airplane ? "on" : ""} onClick={() => setAirplane((a) => !a)}>
-                <span><Glyph name="plane" size={22} /></span>Airplane
-              </button>
-              <button type="button" className={!airplane ? "on" : ""} onClick={() => setAirplane(false)}>
-                <span><Glyph name="wifi" size={22} /></span>Wi-Fi
-              </button>
-              <button type="button" className={darkWall ? "on" : ""} onClick={() => setDarkWall((d) => !d)}>
-                <span><Glyph name="moon" size={21} /></span>Dark
-              </button>
-              <button type="button" className={flashlight ? "on" : ""} onClick={() => setFlashlight((f) => !f)}>
-                <span><Glyph name="flashlight" size={21} /></span>Light
-              </button>
-            </div>
-            <div className="mobile-cc-brightness">
-              <span>Brightness</span>
-              <div
-                className="mobile-brightness-pill"
-                role="slider"
-                aria-label="Brightness"
-                aria-valuemin="35"
-                aria-valuemax="100"
-                aria-valuenow={Math.round(brightness * 100)}
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowUp") setBrightness((b) => Math.min(1, b + 0.05));
-                  if (e.key === "ArrowDown") setBrightness((b) => Math.max(0.35, b - 0.05));
-                }}
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const update = (clientY) => {
-                    const ratio = 1 - (clientY - rect.top) / rect.height;
-                    setBrightness(0.35 + Math.max(0, Math.min(1, ratio)) * 0.65);
-                  };
-                  update(e.clientY);
-                  const move = (ev) => update(ev.clientY);
-                  const up = () => {
-                    window.removeEventListener("pointermove", move);
-                    window.removeEventListener("pointerup", up);
-                  };
-                  window.addEventListener("pointermove", move);
-                  window.addEventListener("pointerup", up);
-                }}
-              >
-                <span className="mobile-brightness-fill" style={{ height: `${((brightness - 0.35) / 0.65) * 100}%` }} />
-                <Glyph name="sun" size={20} />
+            <div className="mobile-cc-main">
+              <div className="mobile-cc-grid">
+                <button type="button" className={airplane ? "on" : ""} onClick={() => setAirplane((a) => !a)}>
+                  <span><Glyph name="plane" size={22} /></span>Airplane
+                </button>
+                <button type="button" className={!airplane ? "on" : ""} onClick={() => setAirplane(false)}>
+                  <span><Glyph name="wifi" size={22} /></span>Wi-Fi
+                </button>
+                <button type="button" className={darkWall ? "on" : ""} onClick={() => setDarkWall((d) => !d)}>
+                  <span><Glyph name="moon" size={21} /></span>Dark
+                </button>
+                <button type="button" className={flashlight ? "on" : ""} onClick={() => setFlashlight((f) => !f)}>
+                  <span><Glyph name="flashlight" size={21} /></span>Light
+                </button>
+              </div>
+              <div className="mobile-cc-brightness">
+                <div
+                  className="mobile-brightness-pill"
+                  role="slider"
+                  aria-label="Brightness"
+                  aria-valuemin="35"
+                  aria-valuemax="100"
+                  aria-valuenow={Math.round(brightness * 100)}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowUp") setBrightness((b) => Math.min(1, b + 0.05));
+                    if (e.key === "ArrowDown") setBrightness((b) => Math.max(0.35, b - 0.05));
+                  }}
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const update = (clientY) => {
+                      const ratio = 1 - (clientY - rect.top) / rect.height;
+                      setBrightness(0.35 + Math.max(0, Math.min(1, ratio)) * 0.65);
+                    };
+                    update(e.clientY);
+                    const move = (ev) => update(ev.clientY);
+                    const up = () => {
+                      window.removeEventListener("pointermove", move);
+                      window.removeEventListener("pointerup", up);
+                    };
+                    window.addEventListener("pointermove", move);
+                    window.addEventListener("pointerup", up);
+                  }}
+                >
+                  <span className="mobile-brightness-fill" style={{ height: `${((brightness - 0.35) / 0.65) * 100}%` }} />
+                  <Glyph name="sun" size={20} />
+                </div>
+                <span className="mobile-cc-brightness-label">Brightness</span>
               </div>
             </div>
             <button type="button" className="mobile-cc-close" onClick={() => setCcOpen(false)}>
@@ -621,18 +681,20 @@ const Mobile = () => {
           }}
           onTouchMove={(e) => {
             const start = sheetTouchRef.current;
-            if (start?.atTop) {
-              const dy = e.touches[0].clientY - start.y;
-              if (dy > 0) setSheetDrag(Math.min(dy, 320));
-            }
+            if (!start) return;
+            const dy = e.touches[0].clientY - start.y;
+            if (dy < -6) { start.atTop = false; setSheetDrag(0); return; }
+            if (start.atTop && dy > 10) setSheetDrag(Math.min(dy - 10, 320));
           }}
           onTouchEnd={(e) => {
             const start = sheetTouchRef.current;
-            if (start?.atTop) {
+            if (start?.atTop && sheetDrag > 0) {
               const dy = e.changedTouches[0].clientY - start.y;
               const velocity = dy / Math.max(Date.now() - start.t, 1);
-              if (dy > 110 || velocity > 0.55) closeSheet();
+              if (dy > 120 || velocity > 0.55) closeSheet();
               else setSheetDrag(0);
+            } else {
+              setSheetDrag(0);
             }
             sheetTouchRef.current = null;
           }}
@@ -671,7 +733,7 @@ const Mobile = () => {
                 {projects.map((item) => (
                   <li key={item.id}>
                     <button type="button" onClick={() => setProject(item)}>
-                      <img src="/images/folder.png" alt="" />
+                      <span className="mobile-list-icon" aria-hidden="true"><Glyph name="folder" size={23} /></span>
                       <span>
                         <strong>{item.name}</strong>
                         <small>{item.tagline}</small>
