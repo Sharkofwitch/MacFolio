@@ -230,7 +230,12 @@ body {
   }
 
   #photos {
-    @apply max-w-3xl absolute top-96 left-1/2 -translate-y-1/2 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
+    /* Positioned like #terminal/#resume: explicit top/left, no
+       translate centering. The old top-96 + -translate-y-1/2 shifted
+       the window up by half its height and the unlayered
+       translate:none override did not reliably win against the
+       compiled @apply, clipping the title bar above the menu bar. */
+    @apply absolute top-16 left-[6%] bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
 
     .sidebar {
       @apply w-3/12 flex-none bg-gray-50 border-r border-gray-200 flex flex-col p-5;
@@ -1246,3 +1251,15 @@ body {
   background: rgba(246,246,248,0.94);
   top: calc(100% + 8px);
 }
+
+/* Maximized Resume: cap the window instead of stretching the PDF
+   pane across the full desktop (~425px grey gutters each side at
+   1920px). PDF column + 240px sidebar fill the capped width. */
+#resume.window-maximized {
+  left: 50% !important;
+  right: auto;
+  width: min(1180px, calc(100vw - 24px)) !important;
+  transform: translateX(-50%) !important;
+  translate: none !important;
+}
+.window-maximized { translate: none !important; }

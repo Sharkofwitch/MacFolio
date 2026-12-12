@@ -11,45 +11,13 @@ const WindowWrapper = (Component, windowKey) => {
         const ref = useRef(null);
         const dragRef = useRef(null);
 
-        useGSAP(() => {
-            const el = ref.current;
-            if (!el || !isOpen || isMinimized) return;
-            // Scale/opacity only: relative y offsets could accumulate
-            // across open/minimize cycles and drift the window up
-            // under the menu bar.
-            gsap.fromTo(
-                el,
-                { scale: 0.94, opacity: 0 },
-                { scale: 1, opacity: 1, duration: 0.3, ease: "power3.out", clearProps: "scale,opacity" },
-            );
-        }, [isOpen, isMinimized]);
-
-        useGSAP(() => {
-            const el = ref.current;
-            if (!el) return;
-            const header = el.querySelector("#window-header");
-            const [instance] = Draggable.create(el, {
-                trigger: header ?? el,
-                bounds: "main",
-                edgeResistance: 0.65,
-                onPress: () => focusWindow(windowKey),
-            });
-            dragRef.current = instance;
-            return () => instance.kill();
-        }, []);
-
-        useEffect(() => {
-            const el = ref.current;
-            const drag = dragRef.current;
-            if (!el || !drag) return;
-            if (isMaximized) {
-                drag.disable();
-                gsap.set(el, { clearProps: "transform" });
-            } else {
-                drag.enable();
-            }
-        }, [isMaximized]);
-
+        // Cascade + clamp run BEFORE the open animation is created.
+        // Previously the animation tween captured x/y first and then
+        // re-rendered its cached transform on every tick, silently
+        // overwriting the cascade/clamp offsets — that is how the
+        // Gallery ended up clipped above the menu bar despite the
+        // clamp. Declared first, this layout effect settles the
+        // final position and the tween captures it as-is.
         useLayoutEffect(() => {
             const el = ref.current;
             if (!el) return;
@@ -78,6 +46,48 @@ const WindowWrapper = (Component, windowKey) => {
                 if (dy !== 0) gsap.set(el, { y: `+=${dy}` });
             }
         }, [isOpen, isMinimized, isMaximized, windowKey]);
+
+        useGSAP(() => {
+            const el = ref.current;
+            if (!el || !isOpen || isMinimized) return;
+            // Scale/opacity only: relative y offsets could accumulate
+            // across open/minimize cycles and drift the window up
+            // under the menu bar. No clearProps: clearing "scale"
+            // can drop the whole inline transform, cascade/clamp
+            // offsets included; ending at scale 1 / opacity 1 is
+            // already the resting state.
+            gsap.fromTo(
+                el,
+                { scale: 0.94, opacity: 0 },
+                { scale: 1, opacity: 1, duration: 0.3, ease: "power3.out" },
+            );
+        }, [isOpen, isMinimized]);
+
+        useGSAP(() => {
+            const el = ref.current;
+            if (!el) return;
+            const header = el.querySelector("#window-header");
+            const [instance] = Draggable.create(el, {
+                trigger: header ?? el,
+                bounds: "main",
+                edgeResistance: 0.65,
+                onPress: () => focusWindow(windowKey),
+            });
+            dragRef.current = instance;
+            return () => instance.kill();
+        }, []);
+
+        useEffect(() => {
+            const el = ref.current;
+            const drag = dragRef.current;
+            if (!el || !drag) return;
+            if (isMaximized) {
+                drag.disable();
+                gsap.set(el, { clearProps: "transform" });
+            } else {
+                drag.enable();
+            }
+        }, [isMaximized]);
 
         return (
             <section

@@ -24,7 +24,7 @@ const Resume = () => {
     useEffect(() => {
         const el = pdfRef.current;
         if (!el) return undefined;
-        const update = () => setPdfWidth(Math.max(280, Math.min(el.clientWidth - 32, 780)));
+        const update = () => setPdfWidth(Math.max(280, Math.min(el.clientWidth - 32, 900)));
         update();
         const observer = new ResizeObserver(update);
         observer.observe(el);
