@@ -78,6 +78,16 @@ const GLYPH_PATHS = {
   folder: "M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z",
   person: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M4.5 20.5a7.5 7.5 0 0 1 15 0",
   image: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z M3 16l5-5 4 4 3-3 6 6 M8.5 9.5h.01",
+  share: "M12 15V4 M8.5 7 12 3.5 15.5 7 M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1",
+  copy: "M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1Z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1",
+  mail: "M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6Z M3.5 6.5 12 13l8.5-6.5",
+  message: "M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z",
+  gear: "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z M12 2.8v3 M12 18.2v3 M2.8 12h3 M18.2 12h3 M5.5 5.5l2.1 2.1 M16.4 16.4l2.1 2.1 M18.5 5.5l-2.1 2.1 M7.6 16.4l-2.1 2.1",
+  lock: "M6 11V8a6 6 0 0 1 12 0v3 M5 11h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z M12 15.5h.01",
+  heart: "M12 20.5C6 16.5 3 13.2 3 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 9 3.6c0 3.6-3 6.9-9 10.9Z",
+  download: "M12 4v11 M7.5 11 12 15.5 16.5 11 M4.5 20h15",
+  globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M3 12h18 M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z",
+  edit: "M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z M13.5 6.5l3 3",
 };
 const Glyph = ({ name, size = 20 }) => (
   <svg className="mobile-glyph" width={size} height={size} viewBox="0 0 24 24" fill="none"
@@ -98,6 +108,10 @@ const EqBars = ({ playing }) => (
     <span /><span /><span /><span />
   </span>
 );
+
+const storedPref = (key, fallback) => {
+  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+};
 
 const Mobile = () => {
   const [locked, setLocked] = useState(true);
@@ -137,6 +151,13 @@ const Mobile = () => {
   const [sheetDrag, setSheetDrag] = useState(0);
   const [lockDrag, setLockDrag] = useState(0);
   const [sheetScrolled, setSheetScrolled] = useState(false);
+  const [contextApp, setContextApp] = useState(null);
+  const [iconMode, setIconMode] = useState(() => storedPref("macfolio-icon-mode", "default"));
+  const [largeIcons, setLargeIcons] = useState(() => storedPref("macfolio-large-icons", "0") === "1");
+  const [clockStyle, setClockStyle] = useState(() => storedPref("macfolio-clock-style", "classic"));
+  const [lockCustom, setLockCustom] = useState(false);
+  const [share, setShare] = useState(null);
+  const [batteryOpen, setBatteryOpen] = useState(false);
   const pagesRef = useRef(null);
   const touchRef = useRef(null);
   const lockTouchRef = useRef(null);
@@ -148,6 +169,15 @@ const Mobile = () => {
   const pageSwipedRef = useRef(false);
   const closeTimerRef = useRef(null);
   const notifiedRef = useRef(false);
+  const lockPressRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("macfolio-icon-mode", iconMode);
+      localStorage.setItem("macfolio-large-icons", largeIcons ? "1" : "0");
+      localStorage.setItem("macfolio-clock-style", clockStyle);
+    } catch { /* private mode */ }
+  }, [iconMode, largeIcons, clockStyle]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(dayjs()), 1000);
@@ -199,6 +229,19 @@ const Mobile = () => {
   };
 
   const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch { /* iOS Safari: no-op */ } };
+
+  const copyText = (text, message) => {
+    try { navigator.clipboard?.writeText(text); } catch { /* clipboard unavailable */ }
+    showToast(message);
+  };
+  const openShare = (title, url) => setShare({ title, url });
+  const toggleFlashlight = () => {
+    setFlashlight((on) => {
+      showIsland({ kind: "flashlight", title: "Flashlight", detail: on ? "Off" : "On" }, 2200);
+      return !on;
+    });
+    buzz(10);
+  };
 
   const unlock = () => {
     if (!locked || unlocking) return;
@@ -269,10 +312,63 @@ const Mobile = () => {
     pressTimerRef.current = setTimeout(() => {
       pressFiredRef.current = true;
       buzz(12);
-      setJiggle(true);
+      if (!jiggle) setContextApp(app);
     }, 500);
   };
   const endPress = () => clearTimeout(pressTimerRef.current);
+
+  const renderIcon = (app) => (
+    app.href && app.glyph ? (
+      <AppIcon app={{ ...app, bg: WEB_TILE[app.id] ?? app.bg }} className="mobile-app-icon web" />
+    ) : app.glyphIcon ? (
+      <span className="mobile-app-icon mobile-glyph-tile" style={{ background: app.bg }}>
+        <Glyph name={app.glyphIcon} size={30} />
+      </span>
+    ) : (
+      <span className="mobile-app-icon" style={{ backgroundColor: app.bg }}>
+        <img src={app.icon} alt="" loading="eager" decoding="async" className={app.full ? "mobile-full-img" : app.plain ? "mobile-plain-img" : app.href ? "mobile-glyph-img" : ""} />
+      </span>
+    )
+  );
+
+  const openSheet = (id, proj = null) => {
+    setContextApp(null);
+    setSearchOpen(false);
+    setNcOpen(false);
+    setProject(proj);
+    setSheetClosing(false);
+    setSheetDrag(0);
+    setSheetScrolled(false);
+    setOpen(id);
+  };
+  const quickActions = (app) => {
+    const open = { label: `Open ${app.name}`, glyph: "external", run: () => { setContextApp(null); openApp(app); } };
+    const byId = {
+      projects: [open,
+        { label: "Latest project", glyph: "folder", run: () => openSheet("projects", projects[1]) },
+        { label: "GitHub", glyph: "globe", run: () => window.open("https://github.com/Sharkofwitch", "_blank", "noopener,noreferrer") }],
+      photos: [open,
+        { label: "Favorites", glyph: "heart", run: () => { openSheet("photos"); setViewer(0); } },
+        { label: "szark.org", glyph: "globe", run: () => window.open("https://szark.org", "_blank", "noopener,noreferrer") }],
+      contact: [open,
+        { label: "Copy email", glyph: "copy", run: () => copyText(profile.email, "Email copied") },
+        { label: "Mail", glyph: "mail", run: () => { window.location.href = `mailto:${profile.email}`; } }],
+      terminal: [open,
+        { label: "Run help", glyph: "pen", run: () => { openSheet("terminal"); runTerm("help"); } }],
+      resume: [open,
+        { label: "Download PDF", glyph: "download", run: () => window.open("/files/resume.pdf", "_blank", "noopener,noreferrer") },
+        { label: "Copy link", glyph: "copy", run: () => copyText("https://jsz1.me/files/resume.pdf", "Link copied") }],
+      about: [open,
+        { label: "Copy email", glyph: "copy", run: () => copyText(profile.email, "Email copied") },
+        { label: "Share profile", glyph: "share", run: () => openShare(profile.name, "https://jsz1.me") }],
+      writing: [open,
+        { label: "Latest post", glyph: "pen", run: () => window.open(blogPosts[0].link, "_blank", "noopener,noreferrer") }],
+    };
+    if (app.href) {
+      return [open, { label: "Copy link", glyph: "copy", run: () => copyText(app.href, "Link copied") }];
+    }
+    return byId[app.id] ?? [open];
+  };
 
   const appButton = (app, inDock = false) => {
     if (hidden.has(app.id)) return null;
@@ -286,19 +382,9 @@ const Mobile = () => {
           onTouchStart={() => startPress(app)}
           onTouchEnd={endPress}
           onTouchMove={endPress}
-          onContextMenu={(e) => { e.preventDefault(); setJiggle(true); }}
+          onContextMenu={(e) => { e.preventDefault(); if (!jiggle) setContextApp(app); }}
         >
-          {app.href && app.glyph ? (
-            <AppIcon app={{ ...app, bg: WEB_TILE[app.id] ?? app.bg }} className="mobile-app-icon web" />
-          ) : app.glyphIcon ? (
-            <span className="mobile-app-icon mobile-glyph-tile" style={{ background: app.bg }}>
-              <Glyph name={app.glyphIcon} size={30} />
-            </span>
-          ) : (
-            <span className="mobile-app-icon" style={{ backgroundColor: app.bg }}>
-              <img src={app.icon} alt="" loading="eager" decoding="async" className={app.full ? "mobile-full-img" : app.plain ? "mobile-plain-img" : app.href ? "mobile-glyph-img" : ""} />
-            </span>
-          )}
+          {renderIcon(app)}
           {inDock ? null : <span className="mobile-app-name">{app.name}</span>}
         </button>
         {jiggle ? (
@@ -317,7 +403,7 @@ const Mobile = () => {
 
   const sheetTitle = project
     ? project.name
-    : ALL_APPS.find((app) => app.id === open)?.name;
+    : open === "settings" ? "Settings" : ALL_APPS.find((app) => app.id === open)?.name;
 
   const islandTap = () => {
     if (!island) return;
@@ -368,7 +454,9 @@ const Mobile = () => {
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
         pageSwipedRef.current = true;
         setTimeout(() => { pageSwipedRef.current = false; }, 350);
-        goPage(dx < 0 ? 1 : 0);
+        const el = pagesRef.current;
+        const current = el ? Math.round(el.scrollLeft / el.clientWidth) : page;
+        goPage(Math.max(0, Math.min(2, current + (dx < 0 ? 1 : -1))));
       }
     },
     onTouchCancel: () => { pageTouchRef.current = null; },
@@ -416,7 +504,7 @@ const Mobile = () => {
     <section
       id="mobile"
       aria-label="Jakob Szarkowicz portfolio"
-      className={`mobile-wall-${wallpaper} ${open && !sheetClosing ? "mobile-sheet-open" : ""}`}
+      className={`mobile-wall-${wallpaper} mobile-icons-${iconMode} ${largeIcons ? "mobile-icons-large" : ""} ${open && !sheetClosing ? "mobile-sheet-open" : ""}`}
     >
       <div
         className="mobile-status"
@@ -446,6 +534,7 @@ const Mobile = () => {
               {island.kind === "charging" ? <span className="mobile-island-bolt"><Glyph name="bolt" size={17} /></span> : null}
               {island.kind === "nowplaying" ? <EqBars playing={playing} /> : null}
               {island.kind === "timer" || island.kind === "timer-done" ? <span className="mobile-island-timer"><Glyph name="timer" size={18} /></span> : null}
+              {island.kind === "flashlight" ? <span className="mobile-island-flash"><Glyph name="flashlight" size={17} /></span> : null}
               <span className="mobile-island-text">
                 <strong>{island.kind === "timer" ? timerLabel : island.title}</strong>
                 {(islandExpanded || island.kind === "notification") && island.detail ? (
@@ -476,13 +565,21 @@ const Mobile = () => {
         <div
           className="mobile-lockscreen"
           style={lockDrag ? { transform: `translateY(${-lockDrag}px)`, opacity: 1 - Math.min(lockDrag / 420, 0.35) } : undefined}
-          onTouchStart={(e) => { lockTouchRef.current = { y: e.touches[0].clientY, t: Date.now() }; }}
+          onTouchStart={(e) => {
+            lockTouchRef.current = { y: e.touches[0].clientY, t: Date.now() };
+            if (!e.target.closest("button")) {
+              clearTimeout(lockPressRef.current);
+              lockPressRef.current = setTimeout(() => { buzz(12); setLockCustom(true); }, 600);
+            }
+          }}
           onTouchMove={(e) => {
+            clearTimeout(lockPressRef.current);
             if (lockTouchRef.current) {
               setLockDrag(Math.max(0, Math.min(160, lockTouchRef.current.y - e.touches[0].clientY)));
             }
           }}
           onTouchEnd={(e) => {
+            clearTimeout(lockPressRef.current);
             const start = lockTouchRef.current;
             if (start) {
               const dy = start.y - e.changedTouches[0].clientY;
@@ -495,7 +592,7 @@ const Mobile = () => {
           onTouchCancel={() => { lockTouchRef.current = null; setLockDrag(0); }}
         >
           <p className="mobile-lock-date">{now.format("dddd, MMMM D")}</p>
-          <p className="mobile-lock-time">{now.format("h:mm")}</p>
+          <p className={`mobile-lock-time clock-${clockStyle}`}>{now.format("h:mm")}</p>
           <div className="mobile-lock-notification">
             <span className="mobile-lock-notif-icon" aria-hidden="true"><Glyph name="person" size={21} /></span>
             <div>
@@ -503,12 +600,48 @@ const Mobile = () => {
               <p>Computer science student · Working student at dSPACE · Photographer. Swipe up to explore.</p>
             </div>
           </div>
+          {timerLeft !== null ? (
+            <div className="mobile-live-activity">
+              <span className="mobile-live-icon timer"><Glyph name="timer" size={20} /></span>
+              <div><strong>Focus timer</strong><p>{timerLabel} remaining</p></div>
+              {ring(timerFraction, 38)}
+            </div>
+          ) : null}
+          {playing ? (
+            <div className="mobile-live-activity">
+              <span className="mobile-track-art"><Glyph name="note" size={20} /></span>
+              <div><strong>{TRACK.title}</strong><p>{TRACK.artist}</p>{nowPlayingBar}</div>
+              <EqBars playing={playing} />
+            </div>
+          ) : null}
+          {lockCustom ? (
+            <div className="mobile-lock-custom" role="dialog" aria-label="Customize lock screen">
+              <div className="mobile-lock-custom-head">
+                <strong>Customize</strong>
+                <button type="button" onClick={() => setLockCustom(false)}>Done</button>
+              </div>
+              <p className="mobile-custom-label">Wallpaper</p>
+              <div className="mobile-custom-row">
+                {WALLPAPERS.map((name, i) => (
+                  <button key={name} type="button" className={`mobile-wall-swatch wall-${i} ${wallpaper === i ? "selected" : ""}`}
+                    aria-label={`Wallpaper ${name}`} onClick={() => setWallpaper(i)}>{name}</button>
+                ))}
+              </div>
+              <p className="mobile-custom-label">Clock</p>
+              <div className="mobile-custom-row">
+                {[["classic", "Classic"], ["light", "Light"], ["gold", "Gold"], ["teal", "Teal"]].map(([id, label]) => (
+                  <button key={id} type="button" className={`mobile-clock-chip clock-${id} ${clockStyle === id ? "selected" : ""}`}
+                    onClick={() => setClockStyle(id)}>{label}</button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <div className="mobile-lock-actions">
             <button
               type="button"
               aria-label="Toggle flashlight"
               className={flashlight ? "on" : ""}
-              onClick={() => setFlashlight((f) => !f)}
+              onClick={toggleFlashlight}
             >
               <Glyph name="flashlight" size={22} />
             </button>
@@ -581,16 +714,26 @@ const Mobile = () => {
                 </div>
               </div>
               {jiggle ? (
-                <>
+                <div className="mobile-edit-bar" role="dialog" aria-label="Edit Home Screen">
+                  <div className="mobile-segmented" role="group" aria-label="Icon appearance">
+                    {[["default", "Default"], ["dark", "Dark"], ["tinted", "Tinted"]].map(([id, label]) => (
+                      <button key={id} type="button" className={iconMode === id ? "selected" : ""}
+                        onClick={() => setIconMode(id)}>{label}</button>
+                    ))}
+                  </div>
+                  <button type="button" className={`mobile-edit-toggle ${largeIcons ? "on" : ""}`}
+                    aria-pressed={largeIcons} onClick={() => setLargeIcons((v) => !v)}>
+                    Large icons
+                  </button>
                   {hidden.size ? (
-                    <button type="button" className="mobile-jiggle-reset" onClick={() => setHidden(new Set())}>
+                    <button type="button" className="mobile-edit-toggle" onClick={() => setHidden(new Set())}>
                       Reset hidden
                     </button>
                   ) : null}
-                  <button type="button" className="mobile-jiggle-done" onClick={() => setJiggle(false)}>
+                  <button type="button" className="mobile-edit-done" onClick={() => setJiggle(false)}>
                     Done
                   </button>
-                </>
+                </div>
               ) : null}
             </div>
 
@@ -643,11 +786,40 @@ const Mobile = () => {
                 </div>
               </div>
             </div>
+
+            <div className="mobile-page mobile-library">
+              <h2 className="mobile-library-title">App Library</h2>
+              <button type="button" className="mobile-library-search" onClick={() => setSearchOpen(true)}>
+                <Glyph name="search" size={15} /> Search
+              </button>
+              {[
+                ["Productivity", ["projects", "terminal", "resume", "writing"]],
+                ["Creativity", ["photos", "about"]],
+                ["Social", ["contact", "github", "linkedin"]],
+                ["Websites", ["szark", "yinyang", "zettel"]],
+              ].map(([label, ids]) => (
+                <section key={label} className="mobile-library-group">
+                  <h3>{label}</h3>
+                  <div className="mobile-library-grid">
+                    {ids.map((id) => ALL_APPS.find((app) => app.id === id)).filter(Boolean).map((app) => (
+                      <button key={app.id} type="button" className="mobile-library-app"
+                        aria-label={app.href ? `${app.name} (opens in new tab)` : app.name}
+                        onClick={(e) => openApp(app, e)}
+                        onTouchStart={() => startPress(app)} onTouchEnd={endPress} onTouchMove={endPress}
+                        onContextMenu={(e) => { e.preventDefault(); setContextApp(app); }}>
+                        {renderIcon(app)}
+                        <span>{app.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
           </div>
 
           <div className="mobile-dots-row" {...pageTouch}>
             <div className="mobile-dots" aria-hidden="true">
-              {[0, 1].map((i) => (
+              {[0, 1, 2].map((i) => (
                 <span key={i} className={page === i ? "active" : ""} />
               ))}
             </div>
@@ -679,7 +851,7 @@ const Mobile = () => {
                   onClick={() => { const next = (wallpaper + 1) % WALLPAPERS.length; setWallpaper(next); showToast(`Wallpaper: ${WALLPAPERS[next]}`); }}>
                   <span><Glyph name="image" size={21} /></span>{WALLPAPERS[wallpaper]}
                 </button>
-                <button type="button" className={flashlight ? "on" : ""} onClick={() => setFlashlight((f) => !f)}>
+                <button type="button" className={flashlight ? "on" : ""} onClick={toggleFlashlight}>
                   <span><Glyph name="flashlight" size={21} /></span>Light
                 </button>
               </div>
@@ -719,6 +891,22 @@ const Mobile = () => {
                 <span className="mobile-cc-brightness-label">Brightness</span>
               </div>
             </div>
+            <div className="mobile-cc-actions">
+              <button type="button" onClick={() => setBatteryOpen((v) => !v)} aria-expanded={batteryOpen}>
+                <Glyph name="bolt" size={18} /> 78%
+              </button>
+              <button type="button" onClick={() => { setCcOpen(false); openSheet("settings"); }}>
+                <Glyph name="gear" size={18} /> Settings
+              </button>
+              <button type="button" onClick={() => { setCcOpen(false); setOpen(null); setProject(null); setNcOpen(false); setSearchOpen(false); setLocked(true); }}>
+                <Glyph name="lock" size={18} /> Lock
+              </button>
+            </div>
+            {batteryOpen ? (
+              <p className="mobile-battery-detail">
+                <strong>Battery 78%</strong> — charging. Battery Health: Maximum Capacity 100%. Optimized charging on.
+              </p>
+            ) : null}
             <button type="button" className="mobile-cc-close" onClick={() => setCcOpen(false)}>
               Close
             </button>
@@ -874,6 +1062,10 @@ const Mobile = () => {
                 {project.description.map((para) => <p key={para}>{para}</p>)}
                 {project.image ? <img className="mobile-shot" src={project.image} alt={project.name} loading="lazy" /> : null}
                 <div className="mobile-links">
+                  <button type="button" className="mobile-share-button"
+                    onClick={() => openShare(project.name, project.links[0]?.href ?? "https://jsz1.me")}>
+                    <Glyph name="share" size={17} /> Share project
+                  </button>
                   {project.links.map((link) => (
                     <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<Glyph name="external" size={15} /></a>
                   ))}
@@ -884,6 +1076,9 @@ const Mobile = () => {
             {open === "photos" && (
               <>
                 <p className="mobile-photos-meta">{gallery.length} photos · Leica T &amp; Yashica FX-1 · paired with poems at szark.org</p>
+                <button type="button" className="mobile-share-button" onClick={() => openShare("Photography — Jakob Szarkowicz", "https://szark.org")}>
+                  <Glyph name="share" size={17} /> Share
+                </button>
                 <div className="mobile-gallery">
                   {gallery.map((photo, index) => (
                     <button key={photo.id} type="button" aria-label={`Open ${photo.caption}`} onClick={() => setViewer(index)}>
@@ -966,10 +1161,46 @@ const Mobile = () => {
                     onClick={() => { navigator.clipboard?.writeText(profile.email); showToast("Email copied"); }}>
                     Copy email
                   </button>
+                  <button type="button" className="mobile-share-button"
+                    onClick={() => openShare(profile.name, "https://jsz1.me")}>
+                    <Glyph name="share" size={17} /> Share contact
+                  </button>
                   {socials.map((social) => (
                     <a key={social.id} href={social.link} target="_blank" rel="noopener noreferrer">{social.text}<Glyph name="external" size={15} /></a>
                   ))}
                 </div>
+              </>
+            )}
+            {open === "settings" && (
+              <>
+                <h3 className="mobile-section-header">Appearance</h3>
+                <div className="mobile-settings-card">
+                  <div className="mobile-segmented light" role="group" aria-label="Icon appearance">
+                    {[["default", "Default"], ["dark", "Dark"], ["tinted", "Tinted"]].map(([id, label]) => (
+                      <button key={id} type="button" className={iconMode === id ? "selected" : ""}
+                        onClick={() => setIconMode(id)}>{label}</button>
+                    ))}
+                  </div>
+                  <button type="button" className="mobile-settings-row" aria-pressed={largeIcons}
+                    onClick={() => setLargeIcons((v) => !v)}>
+                    <span>Large icons</span><span className={`mobile-switch ${largeIcons ? "on" : ""}`} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="mobile-settings-row"
+                    onClick={() => { const next = (wallpaper + 1) % WALLPAPERS.length; setWallpaper(next); showToast(`Wallpaper: ${WALLPAPERS[next]}`); }}>
+                    <span>Wallpaper</span><span className="mobile-settings-value">{WALLPAPERS[wallpaper]}</span>
+                  </button>
+                  <button type="button" className="mobile-settings-row" onClick={() => { setHidden(new Set()); showToast("Hidden apps restored"); }}>
+                    <span>Reset hidden apps</span><span className="mobile-settings-value">{hidden.size}</span>
+                  </button>
+                </div>
+                <h3 className="mobile-section-header">About</h3>
+                <dl className="mobile-facts">
+                  <div><dt>Name</dt><dd>Jakob's iPhone</dd></div>
+                  <div><dt>Model</dt><dd>MacFolio 16 Pro</dd></div>
+                  <div><dt>Capacity</dt><dd>256 GB · {projects.length} projects · {gallery.length} photos</dd></div>
+                  <div><dt>Battery</dt><dd>78% · Maximum Capacity 100%</dd></div>
+                  <div><dt>Stack</dt><dd>{techStack.map((g) => g.items[0]).join(" · ")}</dd></div>
+                </dl>
               </>
             )}
           </div>
@@ -1031,6 +1262,10 @@ const Mobile = () => {
             touchRef.current = null;
           }}>
           <button type="button" className="mobile-viewer-close" aria-label="Close viewer" onClick={() => setViewer(null)}>×</button>
+          <button type="button" className="mobile-viewer-share" aria-label="Share photo"
+            onClick={() => openShare(gallery[viewer].caption, "https://szark.org")}>
+            <Glyph name="share" size={19} />
+          </button>
           <img key={gallery[viewer].id} src={gallery[viewer].img} alt={gallery[viewer].caption} />
           <p>{gallery[viewer].caption} · {viewer + 1} of {gallery.length}</p>
           <small>{gallery[viewer].tags.join(" · ")}</small>
@@ -1041,6 +1276,60 @@ const Mobile = () => {
             <button type="button" aria-label="Next photo" onClick={() => setViewer((v) => (v + 1) % gallery.length)}>
               <Glyph name="chevronRight" size={20} />
             </button>
+          </div>
+        </div>
+      ) : null}
+      {contextApp ? (
+        <div className="mobile-context-backdrop" onClick={() => setContextApp(null)}>
+          <div className="mobile-context" role="menu" aria-label={`${contextApp.name} quick actions`}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="mobile-context-head">
+              {renderIcon(contextApp)}
+              <strong>{contextApp.name}</strong>
+            </div>
+            <div className="mobile-context-menu">
+              {quickActions(contextApp).map((action) => (
+                <button key={action.label} type="button" role="menuitem"
+                  onClick={() => { const run = action.run; pressFiredRef.current = false; setContextApp(null); run(); }}>
+                  <span>{action.label}</span><Glyph name={action.glyph} size={19} />
+                </button>
+              ))}
+              <button type="button" role="menuitem" className="mobile-context-edit"
+                onClick={() => { setContextApp(null); setJiggle(true); }}>
+                <span>Edit Home Screen</span><Glyph name="edit" size={19} />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {share ? (
+        <div className="mobile-share-backdrop" onClick={() => setShare(null)}>
+          <div className="mobile-share-sheet" role="dialog" aria-label={`Share ${share.title}`}
+            onClick={(e) => e.stopPropagation()}>
+            <span className="mobile-share-grabber" aria-hidden="true" />
+            <p className="mobile-share-title">{share.title}</p>
+            <p className="mobile-share-url">{share.url}</p>
+            <div className="mobile-airdrop-row" aria-hidden="true">
+              {[["J", "Jakob"], ["A", "AirDrop"], ["M", "Messages"], ["Mail", "Mail"]].map(([initial, label]) => (
+                <span key={label} className="mobile-airdrop-item">
+                  <span className="mobile-airdrop-circle">{initial.length === 1 ? initial : <Glyph name="mail" size={20} />}</span>
+                  {label}
+                </span>
+              ))}
+            </div>
+            <div className="mobile-share-actions">
+              <button type="button" onClick={() => { copyText(share.url, "Link copied"); setShare(null); }}>
+                <span>Copy link</span><Glyph name="copy" size={19} />
+              </button>
+              <a href={`mailto:?subject=${encodeURIComponent(share.title)}&body=${encodeURIComponent(share.url)}`}>
+                <span>Mail</span><Glyph name="mail" size={19} />
+              </a>
+              <a href={`sms:?&body=${encodeURIComponent(`${share.title} ${share.url}`)}`}>
+                <span>Messages</span><Glyph name="message" size={19} />
+              </a>
+            </div>
+            <button type="button" className="mobile-share-cancel" onClick={() => setShare(null)}>Cancel</button>
           </div>
         </div>
       ) : null}
