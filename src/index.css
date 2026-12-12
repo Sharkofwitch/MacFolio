@@ -2208,3 +2208,72 @@ body {
 .mobile-app { touch-action: pan-x pan-y; }
 .mobile-sheet-body button, .mobile-sheet-body a,
 .mobile-cc button, .mobile-search button, .mobile-nc button { touch-action: manipulation; }
+
+/* --- Iteration 12: iPhone verification fixes (22:29) ---
+   NC fully opaque, Today stack fits initial view, viewer X
+   above photo. Mobile-scoped; desktop untouched. */
+
+/* 1. Notification Center: alpha 1.0 everywhere (WKWebView has
+   no backdrop-filter, 0.94 still ghosted). Opaque dark
+   wallpaper-toned gradient; cards/empty/head button solid.
+   Entrance animates transform only — fading opacity itself
+   ghosted home content through during the animation. */
+.mobile-nc {
+  background: linear-gradient(180deg, #10161d 0%, #0a0e13 100%);
+  animation: mobile-nc-in-solid 0.44s var(--m-spring) both;
+}
+@keyframes mobile-nc-in-solid {
+  from { transform: translateY(-34px); }
+  to { transform: none; }
+}
+.mobile-nc-card { background: #2c3038; animation: none; }
+.mobile-nc-empty { background: #2c3038; }
+.mobile-nc-head button { background: #343a44; }
+
+/* 2. Today stack compacted so every widget fits the initial
+   view at iPhone heights (Focus ring/25:00/label fully
+   visible, no clipped sliver at rest); scroll remains only
+   as a safety net on shorter screens. */
+.mobile-page-today { padding-top: 0; }
+.mobile-today { gap: 10px; padding-bottom: 16px; }
+.mobile-today .small { min-height: 126px; padding: 11px 14px; }
+.mobile-today .wide { padding: 11px 16px; }
+.mobile-calendar-grid {
+  margin-top: 5px; font-size: 10.5px; line-height: 1.15;
+}
+.mobile-calendar-grid span { padding: 1.1px 0; }
+.mobile-calendar-grid .mobile-calendar-head { font-size: 9px; }
+.mobile-today .mobile-track-row { margin-top: 4px; gap: 10px; }
+.mobile-today .mobile-track-art { width: 38px; height: 38px; border-radius: 10px; }
+.mobile-today .mobile-track-progress { margin-top: 8px; }
+.mobile-today .mobile-track-times { display: none; }
+.mobile-today .mobile-widget-link {
+  margin-top: 7px; min-height: 32px; padding: 6px 12px;
+}
+.mobile-today .mobile-focus-row { margin-top: 4px; gap: 10px; }
+.mobile-today .mobile-ring { width: 38px; height: 38px; }
+.mobile-today .mobile-focus-row strong { font-size: 19px; }
+.mobile-today-focus { font-size: 15px; margin-top: 0; }
+.mobile-today .mobile-widget-main {
+  margin-top: 3px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+/* Slightly tighter shared chrome gives the page area room. */
+.mobile-dots-row { padding: 8px 0 7px; }
+.mobile-dock { padding: 10px 16px; }
+
+/* 3. Photos viewer close: stacking + opaque disc + safe area.
+   The photo's entrance animation created a stacking context
+   that painted over the translucent X. */
+.mobile-viewer img { position: relative; z-index: 0; }
+.mobile-viewer-close {
+  z-index: 10;
+  top: calc(max(14px, env(safe-area-inset-top)) + 52px);
+  right: 14px;
+  width: 44px; height: 44px;
+  background: #1c1c1e;
+  border: 1px solid rgba(255,255,255,0.28);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+  display: grid; place-items: center;
+}
+.mobile-viewer-nav { position: relative; z-index: 10; }
