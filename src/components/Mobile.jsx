@@ -77,6 +77,7 @@ const GLYPH_PATHS = {
   doc: "M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z M14 3v5h5 M9.5 13h5 M9.5 16.5h5",
   folder: "M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z",
   person: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M4.5 20.5a7.5 7.5 0 0 1 15 0",
+  image: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z M3 16l5-5 4 4 3-3 6 6 M8.5 9.5h.01",
 };
 const Glyph = ({ name, size = 20 }) => (
   <svg className="mobile-glyph" width={size} height={size} viewBox="0 0 24 24" fill="none"
@@ -123,7 +124,7 @@ const Mobile = () => {
   const [viewer, setViewer] = useState(null);
   const [recents, setRecents] = useState([]);
   const [sheetOrigin, setSheetOrigin] = useState("50% 88%");
-  const [termLines, setTermLines] = useState(["jakob@macfolio ~ % help", "about · projects · skills · contact · clear"]);
+  const [termLines, setTermLines] = useState(["jakob@macfolio ~ % — type help"]);
   const [termInput, setTermInput] = useState("");
   const [brightness, setBrightness] = useState(1);
   const [toast, setToast] = useState(null);
@@ -144,6 +145,7 @@ const Mobile = () => {
   const pressFiredRef = useRef(false);
   const sheetTouchRef = useRef(null);
   const pageTouchRef = useRef(null);
+  const pageSwipedRef = useRef(false);
   const closeTimerRef = useRef(null);
   const notifiedRef = useRef(false);
 
@@ -221,6 +223,7 @@ const Mobile = () => {
   };
 
   const openApp = (app, event) => {
+    if (pageSwipedRef.current) return;
     const rect = event?.currentTarget?.getBoundingClientRect?.();
     if (rect) {
       setSheetOrigin(`${((rect.left + rect.width / 2) / window.innerWidth) * 100}% ${((rect.top + rect.height / 2) / window.innerHeight) * 100}%`);
@@ -362,7 +365,9 @@ const Mobile = () => {
       if (!start) return;
       const dx = e.changedTouches[0].clientX - start.x;
       const dy = e.changedTouches[0].clientY - start.y;
-      if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        pageSwipedRef.current = true;
+        setTimeout(() => { pageSwipedRef.current = false; }, 350);
         goPage(dx < 0 ? 1 : 0);
       }
     },
@@ -371,11 +376,11 @@ const Mobile = () => {
 
   const WALLPAPERS = ["Original", "Dusk", "Mono", "Deep"];
   const trackLabel = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
-  const timerFraction = timerLeft === null ? 0 : 1 - timerLeft / (25 * 60);
+  const timerFraction = timerLeft === null ? 1 : timerLeft / (25 * 60);
   const ring = (fraction, size = 44) => (
     <svg className="mobile-ring" width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-      <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="4" />
-      <circle cx="22" cy="22" r="19" fill="none" stroke="#ffd60a" strokeWidth="4" strokeLinecap="round"
+      <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="5" />
+      <circle cx="22" cy="22" r="19" fill="none" stroke="#ffd60a" strokeWidth="5" strokeLinecap="round"
         strokeDasharray={2 * Math.PI * 19} strokeDashoffset={2 * Math.PI * 19 * (1 - fraction)}
         transform="rotate(-90 22 22)" />
     </svg>
@@ -428,14 +433,14 @@ const Mobile = () => {
         <span className="mobile-island-wrap">
         <button
           type="button"
-          className={`mobile-island ${island ? "active" : ""} ${islandExpanded ? "expanded" : ""}`}
+          className={`mobile-island ${island && !ncOpen ? "active" : ""} ${islandExpanded && !ncOpen ? "expanded" : ""}`}
           onClick={islandTap}
           tabIndex={island ? 0 : -1}
           aria-hidden={!island}
           aria-label={island ? `Dynamic Island: ${island.title}` : undefined}
         >
-          {!island ? <span className="mobile-island-camera" aria-hidden="true" /> : null}
-          {island ? (
+          {!island || ncOpen ? <span className="mobile-island-camera" aria-hidden="true" /> : null}
+          {island && !ncOpen ? (
             <span className="mobile-island-content" key={`${island.kind}-${island.title}`}>
               {island.kind === "faceid" ? <span className="mobile-island-face"><Glyph name="faceid" size={19} /></span> : null}
               {island.kind === "charging" ? <span className="mobile-island-bolt"><Glyph name="bolt" size={17} /></span> : null}
@@ -627,7 +632,7 @@ const Mobile = () => {
                 </div>
                 <div className="mobile-widget wide">
                   <p className="mobile-widget-date">Focus</p>
-                  <span className="mobile-focus-row">{ring(timerFraction)}<span className="mobile-today-focus">Theoretical CS · Formal methods · Quantum computing</span></span>
+                  <span className="mobile-focus-row">{ring(timerFraction)}<strong>{timerLabel ?? "25:00"}</strong><span className="mobile-today-focus">Theoretical CS · Formal methods · Quantum computing</span></span>
                   <button
                     type="button"
                     className="mobile-widget-link"
@@ -683,7 +688,7 @@ const Mobile = () => {
                 </button>
                 <button type="button" className={wallpaper ? "on" : ""} aria-label={`Wallpaper: ${WALLPAPERS[wallpaper]}. Tap to change.`}
                   onClick={() => { const next = (wallpaper + 1) % WALLPAPERS.length; setWallpaper(next); showToast(`Wallpaper: ${WALLPAPERS[next]}`); }}>
-                  <span><Glyph name="moon" size={21} /></span>{WALLPAPERS[wallpaper]}
+                  <span><Glyph name="image" size={21} /></span>{WALLPAPERS[wallpaper]}
                 </button>
                 <button type="button" className={flashlight ? "on" : ""} onClick={() => setFlashlight((f) => !f)}>
                   <span><Glyph name="flashlight" size={21} /></span>Light
@@ -802,12 +807,14 @@ const Mobile = () => {
               y: e.touches[0].clientY,
               t: Date.now(),
               atTop: !body || body.scrollTop <= 0,
+              fromBottom: e.touches[0].clientY > window.innerHeight - 72,
             };
           }}
           onTouchMove={(e) => {
             const start = sheetTouchRef.current;
             if (!start) return;
             const dy = e.touches[0].clientY - start.y;
+            if (start.fromBottom && dy < -42) { sheetTouchRef.current = null; closeSheet(); return; }
             if (dy < -6) { start.atTop = false; setSheetDrag(0); return; }
             if (start.atTop && dy > 10) setSheetDrag(Math.min(dy - 10, 320));
           }}
@@ -887,6 +894,7 @@ const Mobile = () => {
 
             {open === "photos" && (
               <>
+                <p className="mobile-photos-meta">{gallery.length} photos · Leica T &amp; Yashica FX-1 · paired with poems at szark.org</p>
                 <div className="mobile-gallery">
                   {gallery.map((photo, index) => (
                     <button key={photo.id} type="button" aria-label={`Open ${photo.caption}`} onClick={() => setViewer(index)}>
@@ -918,7 +926,6 @@ const Mobile = () => {
 
             {open === "terminal" && (
               <>
-                <p className="mobile-lead">Terminal</p>
                 <div className="mobile-term">
                   {termLines.map((line, i) => <p key={i}>{line}</p>)}
                   <form onSubmit={(e) => { e.preventDefault(); if (termInput.trim()) runTerm(termInput); setTermInput(""); }}>
@@ -982,6 +989,11 @@ const Mobile = () => {
             className="mobile-sheet-indicator"
             aria-label="Close app"
             onClick={closeSheet}
+            onTouchStart={(e) => { touchRef.current = { y: e.touches[0].clientY }; }}
+            onTouchEnd={(e) => {
+              if (touchRef.current && touchRef.current.y - e.changedTouches[0].clientY > 36) closeSheet();
+              touchRef.current = null;
+            }}
           />
         </div>
       ) : null}
