@@ -237,7 +237,7 @@ const Mobile = () => {
   const openShare = (title, url) => setShare({ title, url });
   const toggleFlashlight = () => {
     setFlashlight((on) => {
-      showIsland({ kind: "flashlight", title: "Flashlight", detail: on ? "Off" : "On" }, 2200);
+      showIsland({ kind: "flashlight", title: "Flashlight", detail: on ? "Off" : "On" }, on ? 800 : 2200);
       return !on;
     });
     buzz(10);
@@ -438,8 +438,7 @@ const Mobile = () => {
     : null;
 
   const goPage = (index) => {
-    const el = pagesRef.current;
-    if (el) el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
+    setPage(Math.max(0, Math.min(2, index)));
   };
   const pageTouch = {
     onTouchStart: (e) => {
@@ -451,12 +450,10 @@ const Mobile = () => {
       if (!start) return;
       const dx = e.changedTouches[0].clientX - start.x;
       const dy = e.changedTouches[0].clientY - start.y;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
         pageSwipedRef.current = true;
         setTimeout(() => { pageSwipedRef.current = false; }, 350);
-        const el = pagesRef.current;
-        const current = el ? Math.round(el.scrollLeft / el.clientWidth) : page;
-        goPage(Math.max(0, Math.min(2, current + (dx < 0 ? 1 : -1))));
+        goPage(page + (dx < 0 ? 1 : -1));
       }
     },
     onTouchCancel: () => { pageTouchRef.current = null; },
@@ -504,14 +501,19 @@ const Mobile = () => {
     <section
       id="mobile"
       aria-label="Jakob Szarkowicz portfolio"
-      className={`mobile-wall-${wallpaper} mobile-icons-${iconMode} ${largeIcons ? "mobile-icons-large" : ""} ${open && !sheetClosing ? "mobile-sheet-open" : ""}`}
+      className={`mobile-wall-${wallpaper} mobile-icons-${iconMode} ${largeIcons ? "mobile-icons-large" : ""} ${open && !sheetClosing ? "mobile-sheet-open" : ""} ${searchOpen ? "mobile-search-open" : ""}`}
     >
       <div
         className="mobile-status"
-        onTouchStart={(e) => { touchRef.current = { y: e.touches[0].clientY }; }}
+        onTouchStart={(e) => { touchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => {
-          if (touchRef.current && e.changedTouches[0].clientY - touchRef.current.y > 46 && !locked) setNcOpen(true);
+          const start = touchRef.current;
           touchRef.current = null;
+          if (start && e.changedTouches[0].clientY - start.y > 36) {
+            e.preventDefault();
+            if (start.x > window.innerWidth * 0.72) setCcOpen(true);
+            else if (!locked) setNcOpen(true);
+          }
         }}
       >
         <button type="button" className="mobile-status-time" aria-label="Open Notification Center"
@@ -566,15 +568,19 @@ const Mobile = () => {
           className="mobile-lockscreen"
           style={lockDrag ? { transform: `translateY(${-lockDrag}px)`, opacity: 1 - Math.min(lockDrag / 420, 0.35) } : undefined}
           onTouchStart={(e) => {
-            lockTouchRef.current = { y: e.touches[0].clientY, t: Date.now() };
-            if (!e.target.closest("button")) {
+            lockTouchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+            if (!e.target.closest("button, .mobile-lock-custom")) {
               clearTimeout(lockPressRef.current);
-              lockPressRef.current = setTimeout(() => { buzz(12); setLockCustom(true); }, 600);
+              lockPressRef.current = setTimeout(() => { buzz(12); setLockCustom(true); }, 500);
             }
           }}
           onTouchMove={(e) => {
-            clearTimeout(lockPressRef.current);
             if (lockTouchRef.current) {
+              const moved = Math.hypot(
+                e.touches[0].clientX - lockTouchRef.current.x,
+                e.touches[0].clientY - lockTouchRef.current.y,
+              );
+              if (moved > 14) clearTimeout(lockPressRef.current);
               setLockDrag(Math.max(0, Math.min(160, lockTouchRef.current.y - e.touches[0].clientY)));
             }
           }}
@@ -653,6 +659,7 @@ const Mobile = () => {
               <Glyph name="camera" size={22} />
             </button>
           </div>
+          {!lockCustom ? <p className="mobile-lock-hint">Long-press to customize</p> : null}
           <button type="button" className="mobile-unlock" onClick={unlock}>
             {unlocking ? "Face ID…" : "Swipe up to open"}
           </button>
@@ -664,10 +671,7 @@ const Mobile = () => {
             className="mobile-pages"
             ref={pagesRef}
             {...pageTouch}
-            onScroll={(e) => {
-              const el = e.currentTarget;
-              setPage(Math.round(el.scrollLeft / el.clientWidth));
-            }}
+            style={{ transform: `translateX(${-page * 100}%)${open && !sheetClosing ? " scale(0.96)" : ""}` }}
           >
             <div
               className="mobile-page"
@@ -1311,9 +1315,9 @@ const Mobile = () => {
             <p className="mobile-share-title">{share.title}</p>
             <p className="mobile-share-url">{share.url}</p>
             <div className="mobile-airdrop-row" aria-hidden="true">
-              {[["J", "Jakob"], ["A", "AirDrop"], ["M", "Messages"], ["Mail", "Mail"]].map(([initial, label]) => (
+              {[["J", "Jakob"], ["JS", "Szarkowicz"], ["A", "AirDrop"]].map(([initial, label]) => (
                 <span key={label} className="mobile-airdrop-item">
-                  <span className="mobile-airdrop-circle">{initial.length === 1 ? initial : <Glyph name="mail" size={20} />}</span>
+                  <span className="mobile-airdrop-circle">{initial}</span>
                   {label}
                 </span>
               ))}
@@ -1328,6 +1332,9 @@ const Mobile = () => {
               <a href={`sms:?&body=${encodeURIComponent(`${share.title} ${share.url}`)}`}>
                 <span>Messages</span><Glyph name="message" size={19} />
               </a>
+              <button type="button" onClick={() => { copyText(share.url, "Saved to reading list"); setShare(null); }}>
+                <span>Save</span><Glyph name="download" size={19} />
+              </button>
             </div>
             <button type="button" className="mobile-share-cancel" onClick={() => setShare(null)}>Cancel</button>
           </div>

@@ -2567,3 +2567,99 @@ body {
 }
 .mobile-switch.on { background: #34c759; }
 .mobile-switch.on::after { transform: translateX(20px); }
+
+/* --- Iteration 14: iPhone-verification fixes (22:44) ---
+   Opaque search/edit surfaces (WKWebView has no backdrop-filter),
+   real dark icons, contained flashlight, compact App Library,
+   deterministic transform paging, balanced Control Center.
+   Mobile-scoped; desktop untouched. */
+
+/* 1. Search: fully opaque surface, no fade ghosting, and the
+   dots/Search pill/dock behind it are hidden outright. */
+.mobile-search {
+  z-index: 45;
+  background: linear-gradient(180deg, #141a21 0%, #0c1015 100%);
+  animation: none;
+}
+.mobile-search-field { background: rgba(255,255,255,0.14); }
+#mobile.mobile-search-open .mobile-dots-row,
+#mobile.mobile-search-open .mobile-dock,
+#mobile.mobile-search-open .mobile-home-indicator { visibility: hidden; }
+
+/* 2. Edit Home Screen panel: solid, no bleed-through. */
+.mobile-edit-bar {
+  background: #1c1c20;
+  border: 1px solid rgba(255,255,255,0.14);
+}
+
+/* 3. Dark icons like iOS: near-black tiles, glyphs stay readable.
+   Glyph/web tiles get a dark tile with the light glyph intact;
+   raster artwork is darkened/desaturated inside the dark tile. */
+#mobile.mobile-icons-dark .mobile-app-icon {
+  filter: none;
+  background: #141416 !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.14);
+}
+#mobile.mobile-icons-dark .mobile-app-icon img {
+  filter: brightness(0.62) saturate(0.45) contrast(1.08);
+}
+#mobile.mobile-icons-dark .mobile-app-icon img.mobile-plain-img,
+#mobile.mobile-icons-dark .mobile-app-icon img.mobile-glyph-img { filter: none; }
+#mobile.mobile-icons-dark .mobile-dock { background: rgba(20,20,24,0.72); }
+
+/* 4. Lock customize: panel fits the screen, hint is quiet. */
+.mobile-lock-custom {
+  max-height: 46dvh; overflow-y: auto; scrollbar-width: none;
+  background: #181a20;
+}
+.mobile-lock-custom::-webkit-scrollbar { display: none; }
+.mobile-lock-hint {
+  margin-top: 14px; font-size: 12.5px; font-weight: 500;
+  color: rgba(255,255,255,0.72); text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+}
+
+/* 5. Flashlight: contained radial glow behind the lock UI,
+   clock/buttons stay fully legible. */
+.mobile-flashlight {
+  z-index: 1;
+  background: radial-gradient(circle at 12% 92%, rgba(255,246,200,0.34), rgba(255,246,200,0.10) 34%, transparent 58%);
+}
+.mobile-lockscreen { position: relative; z-index: 2; }
+
+/* 6. App Library: compact groups, clean scroll, no clipped card. */
+.mobile-library { padding-bottom: 18px; scroll-padding-bottom: 18px; }
+.mobile-library-title { font-size: 27px; margin: 2px 2px 10px; }
+.mobile-library-search { min-height: 40px; margin-bottom: 12px; background: rgba(20,24,30,0.78); }
+.mobile-library-group {
+  background: rgba(20,24,30,0.66);
+  padding: 11px 14px 13px; margin-bottom: 10px;
+}
+.mobile-library-group h3 { font-size: 14px; margin-bottom: 9px; }
+.mobile-library-grid { gap: 10px 6px; }
+.mobile-library-app .mobile-app-icon { width: 46px; height: 46px; border-radius: 11px; }
+#mobile.mobile-icons-large .mobile-library-app .mobile-app-icon { width: 52px; height: 52px; }
+
+/* 7. Paging: transform-driven, exactly one page per swipe.
+   Native horizontal scrolling (plus programmatic scrollTo) was
+   overshooting page 1 -> 3; direction lock lives in JS. */
+.mobile-pages {
+  overflow: hidden;
+  scroll-snap-type: none;
+  transition: transform 0.48s var(--m-spring), filter 0.42s ease, opacity 0.42s ease;
+  will-change: transform;
+}
+.mobile-page { scroll-snap-align: none; scroll-snap-stop: normal; }
+
+/* 10. Control Center: panel shrink-wraps its content and the
+   content fills it — no large empty lower half. */
+.mobile-cc-backdrop { align-items: flex-start; }
+.mobile-cc {
+  height: fit-content; align-self: flex-start;
+  max-height: calc(100dvh - 96px);
+  padding: 20px 18px 16px;
+}
+.mobile-cc-grid { gap: 18px 10px; padding: 8px 2px; align-content: center; }
+.mobile-cc-grid button span { width: 58px; height: 58px; }
+.mobile-cc-actions { margin-top: 16px; }
+.mobile-cc-actions button { min-height: 50px; }
+.mobile-cc-close { margin-top: 12px; }
