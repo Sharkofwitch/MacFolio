@@ -25,8 +25,8 @@ const Contact = () => {
                     <a className="text-blue-600 hover:underline" href={`mailto:${profile.email}`}>{profile.email}</a>
                 </p>
                 <ul>
-                    {socials.map(({ id, bg, link, icon, text }) => (
-                        <li key={id} style={{ backgroundColor: bg }}>
+                    {socials.map(({ id, bg, link, icon, text, wide }) => (
+                        <li key={id} style={{ backgroundColor: bg }} className={wide ? "col-span-2" : undefined}>
                             <a href={link} target="_blank" rel="noopener noreferrer" title={text}>
                                 <img src={icon} alt="" className="size-5" />
                                 <p>{text}</p>

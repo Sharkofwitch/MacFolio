@@ -120,6 +120,7 @@ const socials = [
   { id: 2, text: "Photography", icon: "/icons/camera.svg", bg: "#1d4e5f", link: "https://szark.org/" },
   { id: 3, text: "Instagram", icon: "/icons/instagram.svg", bg: "#b04a6b", link: "https://www.instagram.com/szark_org/" },
   { id: 4, text: "LinkedIn", icon: "/icons/linkedin.svg", bg: "#0a66c2", link: "https://www.linkedin.com/in/szark" },
+  { id: 5, text: "ORCID iD", icon: "/icons/orcid.svg", bg: "#7a9a2e", link: "https://orcid.org/0009-0005-4690-8860", wide: true },
 ];
 
 const photosLinks = [
